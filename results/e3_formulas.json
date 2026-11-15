@@ -1,0 +1,51 @@
+{
+ "config": {
+  "source": "configs/e3_design.yaml"
+ },
+ "environment": {
+  "matplotlib": "3.11.2",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "python": "3.11.14",
+  "pyyaml": "6.0.3",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.17.1"
+ },
+ "experiment": "e3_formulas",
+ "git": "ed08f1b7876ae65be309973e6a1d65d5e9d1a883-dirty",
+ "results": [
+  {
+   "T": 30,
+   "T0": 8,
+   "b1_no_runin": 0.047616885039254264,
+   "b1_no_runin_vs_heterogeneous_arms": 0.19046754015701706,
+   "b1_runin": 0.0780140808615394,
+   "known_baseline": 0.12443420336765103,
+   "m": 29,
+   "n": 349,
+   "naive": 0.08944271909999159
+  },
+  {
+   "T": 210,
+   "T0": 52,
+   "b1_no_runin": 0.014505660685601407,
+   "b1_no_runin_vs_heterogeneous_arms": 0.149344917369608,
+   "b1_runin": 0.02986290880045043,
+   "known_baseline": 0.047695718011029856,
+   "m": 209,
+   "n": 37,
+   "naive": 0.03380617018914066
+  },
+  {
+   "T": 100,
+   "T0": 25,
+   "b1_no_runin": 0.022603614320066214,
+   "b1_no_runin_vs_heterogeneous_arms": 0.16142209389313913,
+   "b1_runin": 0.04313400030989646,
+   "known_baseline": 0.06893819875457113,
+   "m": 99,
+   "n": 1000,
+   "naive": 0.04898979485566356
+  }
+ ]
+}

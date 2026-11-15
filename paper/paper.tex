@@ -1,0 +1,289 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in} % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in} % DO NOT CHANGE THIS
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\setcounter{secnumdepth}{2}
+\input{numbers}
+\input{numbers_rev}
+\newif\ifarchive
+\InputIfFileExists{archive_link}{}{}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+
+\title{Should the AI Nudge More? Micro-Randomized Trials Identify\\the Total Rate Gradient, Not Just the Proximal Effect}
+\author{Anonymous Submission}
+\affiliations{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+AI systems that prompt people repeatedly, from reminder apps to proactive agents, must decide how \emph{often} to intervene. Micro-randomized trials (MRTs) report proximal causal excursion effects, which say whether a prompt helps \emph{now}, not whether prompting \emph{more} helps. We show what an MRT says about the rate: by the policy-gradient identity, the derivative of the cumulative within-trial outcome in the sending probability is the availability-weighted sum of lagged excursion effects, even when opportunities depend on earlier outcomes. Its partial sums form a \emph{horizon curve} $\Gamma(m)$, whose first term, the proximal term, can have the opposite sign to the total. We derive the exact null variance of its estimator: with a baseline estimated from each person's past, a naive known-baseline approximation understates it by up to \EthreeBoneFullMax{}$\times$ at full horizon, and under i.i.d.\ noise a short unrandomized run-in removes most of the excess. In the Drink Less MRT ($n=349$; analysis plan committed before any outcome values were displayed or analysed), no 7-day carryover is detected ($\hat C_7=\DLCseven$, 95\% CI $[\DLCsevenLo,\DLCsevenHi]$), $\hat\Gamma(7)=\DLGseven$ $[\DLGsevenLo,\DLGsevenHi]$ excludes zero, and the proximal term agrees with the average slope between the MRT and a randomized no-notification arm. Calibrated simulation shows the pre-specified analysis had \ExpAPowBoneLo--\ExpAPowBoneHi\% power against full-horizon reversals, but every non-degenerate reversal the model produces implies 7-day carryover that the observed interval excludes.
+\end{abstract}
+
+\section{Introduction}
+Every system that intervenes repeatedly on a person has a rate: a reminder app, a coaching chatbot that checks in unprompted, a recommender that pushes notifications. Raising the rate helps if each prompt helps. It may hurt if prompts accumulate as burden, crowd out later engagement, or move behaviour in time without increasing it. Micro-randomized trials (MRTs) randomize the intervention at each decision point with known probability \citep{qian2022mrt} and are the main source of causal evidence for such systems. They report \emph{causal excursion effects} (CEEs): the effect of intervening now rather than not, with later decisions following the trial policy \citep{boruvka2018}. The sign of a CEE indicates ``whether delivering treatment $k$ more or less often in that context would improve the proximal outcome, relative to the policy the trial used'' \citep{lin2026catA}. A tempting next step, from a positive proximal effect to ``send more'' for the cumulative outcome, is not licensed by it (Example~\ref{ex:sign}).
+
+The estimand applies to any AI policy that logs its per-decision probabilities, for example the exploration noise of a reinforcement-learning JITAI or a proactive agent's stochastic check-in rule. MRTs are the data from which such policies are designed; the two trials we analyse use fixed randomization probabilities, not a deployed or learned AI policy. When such a policy pools learning across users, person-level independence fails (Section~\ref{sec:limits}).
+
+The answer to ``what does an MRT say about the rate?'' comes from a known identity, the score-function or policy-gradient theorem \citep{williams1992reinforce,glynn1990lr,sutton2000pg}: the derivative of the expected cumulative outcome in the sending probability $p$ is a sum of lagged excursion effects. \citet{johari2026tpg} use the same identity for A/B tests with carryover, and \citet{hu2022average} prove a cross-unit analogue under interference. We do not claim the identity. Our contributions are:
+\begin{enumerate}
+\item \textbf{The rate estimand for MRTs.} We read the identity as the estimand for the rate decision in multi-person MRTs with known per-decision probabilities and outcome-gated availability, and report it as a horizon curve $\Gamma(m)$ with person-level inference. The proximal effect is $\Gamma(0)$ and does not sign the rate decision.
+\item \textbf{An exact variance law and its design consequences.} We give the exact null variance of $\hat\Gamma(m)$. With a baseline estimated from each person's past, the baseline's error enters once per outcome in the window, so long memory costs more than a known-baseline approximation predicts. This instantiates the excess-variance identity for suboptimal baselines of \citet{greensmith2004variance} and extends the no-baseline calculation of \citet{johari2026tpg}; to our knowledge the window-amplified term and its consequences for MRT design have not been stated. A short run-in, the within-person analogue of pre-period adjustment \citep{deng2013cuped}, removes most of it under i.i.d.\ noise.
+\item \textbf{Evidence and a detectability audit.} A pre-specified test on Drink Less with an external randomized check; a simulation calibrated to Drink Less that audits which reversals the trial could and could not have detected; a comparison with summed lagged WCLS; and HeartSteps V1 as an exploratory illustration of the precision limit.
+\end{enumerate}
+
+\section{Setup and Estimand}
+\paragraph{Data.} For persons $i=1,\dots,n$ and decision points $t=1,\dots,T$, $H_t$ is the history before decision $t$. The opportunity indicator $I_t\in\{0,1\}$ is a function of $H_t$ and may depend on earlier actions \emph{and outcomes} (e.g.\ ``available'', ``has not used the app yet today''). The action $A_t$ is drawn from the logging policy $\pi_0(\cdot\mid H_t)$, known by design; $A_t=0$ when $I_t=0$. The outcome $Y_t$ follows $A_t$, the return is $G=\sum_t Y_t$, and the return-to-go is $G_{\ge t}=\sum_{u\ge t}Y_u$. A policy family $\{\pi_\eta\}$ passes through $\pi_0$ at $\eta_0$ with the same support; its value is $V(\eta)=\E_{\pi_\eta}[G]$ and its score is $s_t=\nabla_\eta\log\pi_\eta(A_t\mid H_t)|_{\eta_0}$. For the \emph{rate family} $A_t\sim\mathrm{Bernoulli}(p)$ when $I_t=1$, $s_t=I_t(A_t-p)/\{p(1-p)\}$.
+
+\paragraph{Estimand.} The total rate gradient $V'(p)$ is the change in the expected cumulative outcome over the trial horizon per unit increase in the sending probability. It includes every downstream consequence within the $T$ decisions: carryover, burden, and changes in later availability and disengagement. Effects after the trial are outside it.
+
+\section{The Total Rate Gradient}
+\begin{proposition}[Identification; policy-gradient theorem]\label{prop:id}
+Under consistency and sequential randomization with known $\pi_0$, finite $T$, $p_t\in(0,1)$ and $\E G^2<\infty$, for any $H_t$-measurable baselines $b_t$,
+\[\nabla V(\eta_0)=\E\Big[\sum_t s_t\,(G_{\ge t}-b_t)\Big].\]
+\end{proposition}
+\emph{Proof.} The trajectory density factorizes into environment terms, free of $\eta$, and $\prod_t\pi_\eta(A_t\mid H_t)$. Differentiating under the integral gives $\E[G\sum_t s_t]$. Since $\E[s_t\mid H_t]=0$ and $Y_u$ ($u<t$) and $b_t$ are $H_t$-measurable, their products with $s_t$ have mean zero. No assumption is placed on $I_t$, trends, heterogeneity or the order of carryover.\hfill$\square$
+
+\begin{corollary}[Lag decomposition]\label{cor:lags}
+For the rate family,
+\[V'(p)=\sum_{t}\sum_{\Delta\ge0}\E[I_t\,\beta_{t,\Delta}(H_t)],\]
+where $\beta_{t,\Delta}(H_t)=\E[Y_{t+\Delta}\mid H_t,I_t{=}1,A_t{=}1]-\E[Y_{t+\Delta}\mid H_t,I_t{=}1,A_t{=}0]$ is the lag-$\Delta$ excursion effect \citep{boruvka2018}, with later actions drawn from the trial policy.
+\end{corollary}
+\emph{Proof.} When $I_t=1$, $\E[(A_t-p)Y_u\mid H_t]=p(1-p)\,\beta_{t,u-t}(H_t)$.\hfill$\square$
+
+The \emph{horizon curve} is $\Gamma(m)=\sum_t\sum_{0\le\Delta\le m}\E[I_t\beta_{t,\Delta}]$. Its first value is the \emph{myopic term} $M=\Gamma(0)$, the availability-weighted sum of proximal CEEs; its last is $\Gamma(T-1)=V'(p)$; and $C_m=\Gamma(m)-\Gamma(0)$ is the carryover within $m$ decisions. For $m$ near $T$, windows of late decisions are truncated at $T$, so the upper end of the curve reflects mainly early decisions. For an end-of-study outcome, $V'(p)$ is the eligibility-weighted sum of the distal excursion effects (DCEEs) of \citet{qian2025dcee}: a DCEE targets one distal outcome per decision, while $\Gamma(m)$ accumulates repeated outcomes by horizon.
+
+\begin{example}[Proximal effects do not sign the rate decision]\label{ex:sign}
+Let $Y_1=aA_1$, $Y_2=aA_2-cA_1$ and $I\equiv1$. Both proximal effects equal $a>0$, while $V(p)=(2a-c)p$, so $V'(p)<0$ whenever $c>2a$.
+\end{example}
+
+\begin{corollary}[Tailoring and content]\label{cor:tail}
+(i) For $p_t=\mathrm{expit}(\eta_0+\eta_1^\top x_t)$ with $x_t$ a function of $H_t$, the score is $I_t(A_t-p_t)x_t$, and \[\partial V/\partial\eta_1=\textstyle\sum_{t,\Delta}\E[I_tp_t(1-p_t)x_t\beta_{t,\Delta}],\] the \emph{total-effect} analogue of a moderation analysis.
+(ii) For a $K$-arm logging policy $q=\pi_0$, raising $q_k$ by $d\eta$ and shrinking the other arms (including `none') in proportion gives the score
+\[s_t=I_t(1\{A_t{=}k\}-q_k)/\{q_k(1-q_k)\}.\]
+(iii) For a recency-penalised softmax $\pi_\gamma(k)\propto q_t(k)e^{-\gamma r_{k,t}}$ around $q_t=\pi_0(\cdot\mid H_t)$, with $H_t$-measurable recencies $r_{k,t}$, the score is
+\[s_t=-I_t\big(r_{A_t,t}-\textstyle\sum_kq_t(k)r_{k,t}\big).\]
+In all three cases Proposition~\ref{prop:id} applies unchanged on outcome-gated logs.
+\end{corollary}
+
+\paragraph{Related work.} Table~\ref{tab:estimands} positions $\Gamma(m)$. The truncated policy-gradient (TPG) estimator of \citet{johari2026tpg} is $\hat\Gamma(m)/T$ for a single system with $b_t=0$; they use it to approximate the effect of treating everything versus nothing. \citet{liao2021offpolicy} estimate long-run average outcomes of alternative policies from HeartSteps V1 under Markov and mixing assumptions: a global, model-based value, where $\Gamma(m)$ is a local, model-free, finite-horizon slope. \citet{wager2021equilibrium} estimate policy gradients from small randomized perturbations under market interference; we use the within-person, sequential version. \citet{wolf2026jitai} estimate the response of a distal outcome over a parametric class of stochastic JITAIs with trajectory weights. The local gradient is preferable when the question is whether to move from the policy that was run, when trajectory weights are unstable, or when no parametric class is trusted; the regimen curve is preferable for locating an optimum. Incremental propensity interventions \citep{kennedy2019incremental} give a non-local finite difference, which we use as a check. Baselines as control variates are analysed by \citet{greensmith2004variance}; weekly rate blocks are switchback designs \citep{bojinov2023switchback}; combining micro-randomization with between-person randomization is a hybrid experimental design \citep{nahumshani2022hed}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.3cm}p{2.6cm}p{2.6cm}}
+\toprule
+Estimand & Contrast & Decision it informs\\
+\midrule
+Proximal CEE & act now vs.\ not; later per trial policy & send more in context $x$, for the \emph{proximal} outcome\\
+Lagged CEE & same, outcome at $t+\Delta$ & one term of $V'(p)$\\
+DCEE & same, distal outcome & summed: $V'(p)$ for that outcome\\
+TPG (A/B tests) & treated vs.\ control, window $k$ & approximates global effect\\
+Long-run average OPE \citep{liao2021offpolicy} & alternative vs.\ trial policy, stationary & global value, model-based\\
+Regimen curve \citep{wolf2026jitai} & policy $\theta$ vs.\ $\theta'$ & global optimum (trajectory weights)\\
+$\Gamma(m)$ (ours) & rate $p$ vs.\ $p+dp$ & raise or lower the rate; how fast carryover accrues\\
+\bottomrule
+\end{tabular}
+\caption{Estimands for repeated interventions. Summed DCEEs and the TPG estimator coincide with points of $\Gamma$ for particular outcomes or designs. $\Gamma$ is local and needs only per-decision weights.}
+\label{tab:estimands}
+\end{table}
+
+\section{Estimation and Design}
+\paragraph{Estimator.} With window length $k_t(m)=\min(T,t+m)-t+1$, the person contribution is
+\begin{equation}
+g_i(m)=\sum_t s_{it}\Big(\sum_{u=t}^{\min(T,t+m)}Y_{iu}-k_t(m)\,b_{it}\Big),
+\end{equation}
+and $\hat\Gamma(m)=n^{-1}\sum_ig_i(m)$, with standard error $\mathrm{sd}_i(g_i)/\sqrt n$ (persons independent) and a $t_{n-1}$ reference. Carryover uses paired differences $g_i(m)-g_i(0)$. A simultaneous band over $m$ resamples persons (2,000 bootstrap replicates) and uses the 95\% quantile of $\max_m|\hat\Gamma^*(m)-\hat\Gamma(m)|/\mathrm{SE}(m)$ as critical value. Missing outcomes are dropped from the window sums and $k_t$ counts observed entries. Valid baselines are B0 ($b=0$); B1, the person's running mean of past outcomes; and B2, a ridge prediction of the window mean from $H_t$ features, cross-fitted over five person folds with a fixed seed (so B2 standard errors are approximate). B3, the mean outside the window, is valid only if effects vanish beyond $m$ and is a sensitivity analysis. If treatment affects whether outcomes are observed, $k_tb_t$ is no longer $H_t$-measurable and the missing-data rule can bias $\hat\Gamma$ \citep{yu2024missing}. With $b_t=0$ and $m=0$, $\hat\Gamma(0)$ equals the inverse-probability-weighted proximal effect summed over decisions, and summing lag-$\Delta$ contributions over $\Delta\le m$ reproduces $\hat\Gamma(m)$ exactly.
+
+\paragraph{How much does an MRT tell us about long memory?} With outcome noise of variance $\sigma^2$, a \emph{known} baseline, and window truncation ignored, $\hat\Gamma(m)/T$ would have variance
+\begin{equation}\label{eq:naive}
+\Var\approx\sigma^2(m+1)/\{nTp(1-p)\}.
+\end{equation}
+This is the approximation one obtains by treating the baseline as known; we used it in our own pre-study design calculations. A trial that randomizes persons to rates $p\pm\delta$ and removes person effects exactly has variance $\sigma^2/(nT\delta^2)$, so (\ref{eq:naive}) implies an effective separation $\delta_{\rm eff}=\sqrt{p(1-p)/(m+1)}$. It misses the error of an estimated baseline.
+
+\begin{proposition}[Exact null variance]\label{prop:var}
+Suppose actions have no effect on outcomes or on availability (sharp null) and $b_t$ is $H_t$-measurable. Then, with $W_t(m)$ the window sum,
+\[\Var\{g_i(m)\}=\sum_t\E\Big[\frac{I_t\{W_t(m)-k_tb_t\}^2}{p_t(1-p_t)}\Big].\]
+For $Y_{it}=\mu_i+\varepsilon_{it}$ with $\E\mu_i^2=\tau^2$, i.i.d.\ noise of variance $\sigma^2$, $I\equiv1$, $p_t\equiv p$, and B1 computed over $T_0$ unrandomized run-in outcomes plus past trial outcomes ($b_1=0$ if $T_0=0$),
+\begin{equation}\label{eq:exact}
+\Var\{\hat\Gamma(m)/T\}=\frac{1}{nT^2p(1-p)}\sum_{t=1}^{T}k_t\sigma^2\Big(1+\frac{k_t}{T_0+t-1}\Big),
+\end{equation}
+where, if $T_0=0$, the $t=1$ summand is $k_1\sigma^2+k_1^2\tau^2$. For B0 the summand is $k_t\sigma^2+k_t^2\tau^2$; for a known baseline it is $k_t\sigma^2$.
+\end{proposition}
+\emph{Proof.} Under the null the law factorizes as $P(Y,I)\prod_t\pi_0(A_t\mid H_t)$, so $\E[s_t\mid Y,I,A_{<t}]=0$ and $\E[s_t^2\mid Y,I,A_{<t}]=I_t/\{p_t(1-p_t)\}$. With $X_t=W_t-k_tb_t$, for $t<t'$ the factors $s_t,X_t,X_{t'}$ are functions of $(Y,I,A_{<t'})$, so cross terms vanish. In the model, $X_t=\sum_{u}\varepsilon_u-k_t\bar\varepsilon_{\rm past}$ ($\mu_i$ cancels), with independent parts.\hfill$\square$
+
+The first display is exact under the sharp null for any outcome process; (\ref{eq:exact}) is its special case for a random intercept with i.i.d.\ noise, and it understates the variance under autocorrelation or drift (Section~5), so for design we recommend evaluating the first display on pilot or run-in data. The second term in (\ref{eq:exact}) is the baseline's own error, carried into every outcome of the window: negligible for short windows, dominant once $k_t$ exceeds the amount of past data. The B0 term $k_t^2\tau^2$ is the person-level form of the quadratic window cost in \citet[App.~F]{johari2026tpg}. Writing $\bar\kappa(m)$ for $T^{-1}\sigma^{-2}$ times the sum in (\ref{eq:exact}), the effective separation against person-corrected arms is $\delta_{\rm eff}(m)=\sqrt{p(1-p)/\bar\kappa(m)}$; against arms that do not remove person effects, multiply by $\sqrt{1+T\tau^2/\sigma^2}$. With a person-centred baseline (B1 with a run-in, or B2), between-person heterogeneity enters an MRT's variance only through the baseline's estimation error, whereas it enters a between-person arm comparison directly; with no baseline (B0) it enters the MRT through the $k_t^2\tau^2$ term. Design implications:
+\begin{enumerate}
+\item Proximal and short-memory effects are cheap to estimate in an MRT.
+\item Long-memory effects are expensive, more than (\ref{eq:naive}) predicts.
+\item A run-in of $T_0$ unrandomized observations removes most of the excess. It costs person-time, assumes a stable person mean, and is not always possible (e.g.\ before an app is installed). Counting the run-in as person-time, a run-in of $T/4$ buys \ExpCNetLo--\ExpCNetHi{} times more full-horizon precision per person-day than adding persons under i.i.d.\ and AR(0.6) noise, but not under drift at $T=210$ (\ExpCDriftNetLong) nor for short windows such as $m=7$ (Table~\ref{tab:expC}).
+\end{enumerate}
+A \emph{hybrid experimental design} \citep{nahumshani2022hed} randomizes persons to rates $p\pm\delta$ and micro-randomizes within each person. The within-person $\hat\Gamma/T$ and the between-arm contrast $(\bar Y_+-\bar Y_-)/(2\delta)$ can then be combined by inverse variance; this assumes $V$ is approximately linear on $[p-\delta,p+\delta]$ (the finite difference has error of order $\delta^2V'''$). Drink Less is not such a design, but its randomized no-notification arm gives an average slope between rates 0 and 0.6, an external comparison for the MRT estimates (Section~\ref{sec:trials}).
+
+\section{Simulations}
+\paragraph{Worlds.} Persons have random intercepts ($\tau^2=1$) and i.i.d.\ Gaussian noise ($\sigma^2=1$). Each send adds burden that decays at rate $\lambda$; burden lowers later outcomes by $\kappa$ and shrinks the proximal effect $\beta_0$. In the gated world W3, availability falls with burden and rises with the last outcome, and there is a time trend. W0 is null ($\beta_0=\beta_1=\kappa=0$), W1 has a proximal effect only ($\beta_0=1$), W2 has $\beta_0=1$, $\beta_1=0.25$, $\kappa=0.12$, $\lambda=0.9$, and W3 adds gating, $I_t\sim\mathrm{Bern}(\mathrm{expit}(1.5-0.5B_t+0.4(Y_{t-1}-\mu_i)))$, and a trend of 0.02 per decision; values were chosen for illustration\ifarchive, and all settings are in the archive\fi. Truth for every $\Gamma(m)$ comes from forced excursions with common random numbers and agrees with central finite differences of $V(p)$; in W3 with $T{=}30$ the truth is $V'=\EoneWthreeV$ against a finite difference of $\EoneWthreeFD$.
+
+\paragraph{E1: identification.} We ran 1{,}000 replications at the Drink Less size $(n,T)=(349,30)$ and the HeartSteps size $(37,210)$, in four worlds, with three baselines and $m\in\{0,7,T{-}1\}$. The largest bias over the \EoneCells{} cells is \EoneMaxZ{} Monte Carlo SEs, and 95\% CI coverage lies in $[\EoneCovLo,\EoneCovHi]$\%. Outcome-gated availability causes no bias, as Proposition~\ref{prop:id} predicts. In W3 at $T{=}210$, the myopic term is $\EoneWthreeLongM$ while the true gradient is $\EoneWthreeLongV$.
+
+\paragraph{E2: sign map.} On the grid of W3 with $T{=}30$, $\kappa\in\{0,0.05,\dots,0.3\}$ and $\lambda\in\{0.5,0.8,0.9,0.97\}$, the myopic term is positive and the total gradient negative in \EtwoRev{} of the \EtwoCells{} settings (Fig.~\ref{fig:sign}); in \EtwoDet{} of them a trial of Drink Less size would detect both signs. Reversal needs memory: never at $\lambda=0.5$, at $\lambda=0.8$ for every $\kappa>0$, and at $\lambda\ge0.9$ for every $\kappa$ including $0$, because burden also shrinks the proximal effect and availability. At the longest memory the average lag-0 effect itself turns negative late in the study, so E2 reverses the aggregate $M$; Example~\ref{ex:sign} covers effects that are positive everywhere. These counts depend on the grid; they show where reversals occur, not how common they are.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/rev/fig2_sign_map.pdf}
+\caption{E2: the myopic term $M$ (markers) stays positive while the total gradient $V'(p)$ (lines) turns negative as burden $\kappa$ and memory $\lambda$ grow. Squares mark settings where a trial with $n=349$, $T=30$ would detect both signs.}
+\label{fig:sign}
+\end{figure}
+
+\paragraph{E4: a detectability audit calibrated to Drink Less.} To ask what Drink Less could have detected, we calibrated a binary world, $\pi_{it}=\mathrm{expit}(a_i+c(t-1))+A_{it}(\beta_0-\beta_1B_{it})-\kappa B_{it}-D_{it}$ clipped to $[0.001,0.999]$, to five descriptive Drink Less summaries computed after the primary analysis: the mean of $Y$ on no-send days (\ExpATgtMean) and its trend, the daily proximal effect (\ExpATgtProx) and its trend, and the between-person share (\ExpATgtICC); \ExpACalibOK{} targets were met within 10\%. Carryover comes from burden ($\kappa$; memory $\lambda$) or from displacement in time ($D_{it}$: a send moves engagement out of the next 14 days, weights decaying at rate $\rho$). For each mechanism we set $\kappa$ or the displacement size so that the true $C_{29}=-rM$; $r>1$ is a reversal (Table~\ref{tab:expA}). Estimators were essentially unbiased ($|$bias$|\le\ExpAMaxBiasOverSD$ empirical SD; coverage \ExpACovLo--\ExpACovHi\%). (i) Reversals are hard to produce: the base rate is only \ExpATgtMean, so reversal worlds push up to \ExpARevClipHi\% of person-days to the probability floor, no target was reachable at $\lambda=0.5$, and \ExpARevUnreachable{} reversal targets were unreachable. (ii) In the \ExpARevCells{} reachable, non-degenerate reversal worlds, a trial of Drink Less's size detects $V'<0$ with power \ExpAPowBoneLo--\ExpAPowBoneHi\% using the pre-specified B1, \ExpAPowBzeroLo--\ExpAPowBzeroHi\% with B0 and \ExpAPowBtwoLo--\ExpAPowBtwoHi\% with B2; 80\% power with B1 would need \ExpANeightyBoneLo--\ExpANeightyBoneHi{} users (B2: \ExpANeightyBtwoLo--\ExpANeightyBtwoHi). (iii) These worlds have true $C_7\le\ExpARevCsevenHi$, below the observed lower bound $\ExpADLCsevenLo$, so the observed 7-day interval is inconsistent with them; a 95\% CI for $\Gamma(7)$ above zero occurred in at most \ExpAMisBoneHi\% of their replications. The degenerate long-memory world ($\lambda=0.97$, \ExpADegClip\% of person-days clipped) has $C_7=\ExpADegCseven$, inside the observed interval. This exploratory, post-primary model therefore excludes only reversals that act mostly within a week; slower mechanisms, such as late disengagement, are not excluded, and the pre-specified baseline could not have detected a full-horizon reversal.
+
+\paragraph{E3: variance law.} We simulated 500 null replications per cell for three sizes, with and without a run-in of $T/4$, for $m$ up to $T-1$, and for B0--B3, rate arms, weekly rate blocks and the hybrid design ($\sigma^2=1$, $\tau^2=0.5$).
+\begin{itemize}
+\item \emph{The naive approximation fails.} At full horizon, estimating the baseline (B1) inflates the variance \EthreeDLOverOracle--\EthreeHSOverOracle$\times$ above the known-baseline variance, while (\ref{eq:naive}), which also ignores truncation, sits about \EthreeDLNaiveOverOracle$\times$ above it. Eq.~(\ref{eq:naive}) understates the variance by up to \EthreeBoneFullMax$\times$ with B1 at full horizon ($n{=}\EthreeBoneFullMaxN$, $T{=}\EthreeBoneFullMaxT$), and by up to \EthreeBoneMnineteenMax$\times$ (B1) and \EthreeBtwoMnineteenMax$\times$ (B2) for $m\le19$; both exceed the tolerance $[0.5,2]$ we set before running E3, so we report the approximation as failed.
+\item \emph{The exact law holds.} Simulated/formula ratios lie in $[\EthreeExactAllLo,\EthreeExactAllHi]$ over all \EthreeExactN{} (cell, baseline $\in\{$B0, B1$\}$, $m$) combinations (Fig.~\ref{fig:design}). The rate-arm formula holds to $[\EthreeArmLo,\EthreeArmHi]$. This check uses i.i.d.\ noise. In a robustness study under the sharp null (E6; \ExpCCells{} settings: three sizes, $\tau^2/\sigma^2\in\{0.16,0.5\}$, i.i.d., AR(1) with $\phi\in\{0.3,0.6\}$, person-specific drift, and random availability; Table~\ref{tab:expC}), the general display of Proposition~\ref{prop:var} matched simulation within $[\ExpCIdLo,\ExpCIdHi]$ in every setting, and person-level 95\% intervals covered \ExpCCovLo--\ExpCCovHi\%. The closed form (\ref{eq:exact}) held only for i.i.d.\ noise ($[\ExpCIidLo,\ExpCIidHi]$); at long windows it understates the variance by up to \ExpCArThreeHi$\times$ under AR(0.3), \ExpCArSixHi$\times$ under AR(0.6) and \ExpCDriftHi$\times$ under drift.
+\item \emph{A run-in pays off.} At full horizon, a run-in of $T/4$ cuts the variance by \EthreeDLRunInFactor{}$\times$ ($n{=}349$, $T{=}30$), \EthreeHSRunInFactor{}$\times$ (HeartSteps size) and \EthreeBigRunInFactor{}$\times$ ($n{=}1000$, $T{=}100$), leaving about \EthreeDLRunInOverOracle$\times$ the known-baseline variance.
+\item \emph{The hybrid design helps without a run-in.} Even with $\delta=0.1$, it lowers the full-horizon variance by $\EthreeDLHybridFactor$--$\EthreeHSHybridFactor\times$.
+\end{itemize}
+For the HeartSteps size at full horizon, $\delta_{\rm eff}$ is \EthreeHSDeffNaive{} by (\ref{eq:naive}), \EthreeHSDeffKnown{} with a known baseline and exact truncation, \EthreeHSDeffRefined{} with B1, and \EthreeHSDeffRunIn{} with a run-in. Against arms that do not remove person effects ($\tau^2=0.5$), the same MRT matches $\delta=\EthreeHSDeffHetero$. Weekly rate blocks have small variance, but they identify the gradient only if carryover is shorter than a block.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{../figures/rev/fig3_design_variance.pdf}
+\caption{E3: variance of the per-decision rate derivative from micro-randomization (B1) by window. The simulated variance (points) matches the exact law (\ref{eq:exact}) (thin lines), while the naive approximation (\ref{eq:naive}) (dotted) is optimistic for long windows. A run-in of $T/4$ (dashed) recovers most of the gap. Horizontal lines are person-level rate arms with the same $n$.}
+\label{fig:design}
+\end{figure*}
+
+\paragraph{E5: estimator comparison.} In W2, W3 and two calibrated worlds (500 replications at $n=349$, $T=30$), summed lagged WCLS with pre-specified controls (Section~\ref{sec:trials}) and the score estimator with B0--B2 were essentially unbiased for $M$, $\Gamma(7)$, $C_7$ and $V'$ ($|$bias$|\le\ExpBSimWctlMaxBias$ SD for WCLS, $\le\ExpBSimScoreMaxBias$ SD for the score estimator), including under outcome-gated availability; coverage was \ExpBSimWctlCovLo--\ExpBSimWctlCovHi\% and \ExpBSimScoreCovLo--\ExpBSimScoreCovHi\%. WCLS with controls and the score estimator with B2 had similar precision, both well above B1 at long windows (Table~\ref{tab:expB}).
+
+\section{Two Trials}\label{sec:trials}
+\paragraph{Drink Less (pre-specified primary test).} The Drink Less MRT \citep{bell2023notifications,bell2020protocol,drinklessosf} randomized users of an alcohol-reduction app each day at 8\,pm for 30 days: no notification (probability 0.4), a standard message (0.3) or a new message (0.3), so $p=0.6$ for any notification and $I\equiv1$. We analyse the trial's released analysis set: \DLnMRT{} of the 350 MRT users and \DLnNone{} of the 98 users randomized to a parallel no-notification arm (one withdrawal per arm; a third arm received a fixed daily notification at 11\,am). Our analysis plan (SHA-256 prefix \texttt{\PlanSHA}\ifarchive, in the code archive\fi) was committed to version control before any outcome values were displayed or analysed (Appendix~A). The trial's proximal results had already been published \citep{bell2023notifications}, so the plan protects against our own analytic flexibility, not against prior knowledge of those results. It names one primary test: $C_7=\Gamma(7)-\Gamma(0)$ for $Y_t$ = app opened 8--9\,pm, with baseline B1, a paired person-level SE, $t_{348}$, and two-sided $\alpha=0.05$; the result is ``uninformative'' if its 95\% CI contains both 0 and $-\hat M$.
+
+\emph{Primary result.} $\hat C_7=\DLCseven$ (SE $\DLCsevenSE$, 95\% CI $[\DLCsevenLo,\DLCsevenHi]$, $p=\DLCsevenP$), with $\hat M=\DLM$ (SE $\DLMSE$). No 7-day carryover is detected, and the CI does not contain $-\hat M$, so by the plan's rule the result is informative. The inferential statement corresponding to ``no cancellation within a week'' is $\Gamma(7)>0$: $\hat\Gamma(7)=\DLGseven$, 95\% CI $[\DLGsevenLo,\DLGsevenHi]$. The minimum detectable $C_7$ at 80\% power is $\DLCsevenMDE$. Raising the sending probability by 0.1 adds about $\DLMperTenth$ evening opens per user over 30 days through the proximal term. The full-horizon $\hat\Gamma(29)=\DLV$ (SE $\DLVSE$; Fig.~\ref{fig:curves}) is too imprecise with B1 to exclude a later give-back; with B0 and B2 it is $\DLsensBzeroV$ $[\DLsensBzeroVLo,\DLsensBzeroVHi]$ and $\BtwoV$ $[\BtwoVLo,\BtwoVHi]$, both excluding 0. B1 was fixed in the plan; by Proposition~\ref{prop:var} it is the least efficient baseline when $\tau^2/\sigma^2$ is small (here $\approx\DLTauRatio$, so a running mean beats no baseline only after about \DLBreakEven{} days of history), a lesson for future plans.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{../figures/rev/fig1_horizon_curves.pdf}
+\caption{Horizon curves $\hat\Gamma(m)$ (baseline B1) with pointwise 95\% CIs (dark) and sup-$t$ simultaneous bands (light). The dotted line is the myopic term $\hat M$. Drink Less shows no detected carryover in 8--9\,pm opens and a rising, imprecise curve for 24-hour opens; $m$ is in days. HeartSteps ($m$ in decisions, 5 per day) illustrates the precision limit for long memory at $n=37$.}
+\label{fig:curves}
+\end{figure*}
+
+\emph{External check against a randomized arm.} Session logs exist for all randomized arms. Rebuilt from those logs with the same clock and day index, the 8--9\,pm outcome for MRT users matches the trial dataset on \DLAgree\% of person-days. The protocol moved notifications from 11\,am to a single 8\,pm decision for the MRT, and the no-notification arm received none \citep{bell2020protocol}, so $(\bar Y_{\rm MRT}-\bar Y_{\rm none})/0.6$ is a randomized secant between rates 0.6 and 0 at 8\,pm. For 30-day 8--9\,pm opens the secant is $\DLEveSecant$ (SE $\DLEveSecantSE$), against the MRT-internal $\hat M=\DLEveMyopic$ (SE $\DLEveMyopicSE$) and $\hat\Gamma(7)=\DLEveGseven$ (Fig.~\ref{fig:external}). For \emph{same-day use} (any open on the calendar day) the secant is $\DLAnySecant$ (SE $\DLAnySecantSE$), against $\hat M=\DLAnyMyopic$ and a very imprecise $\hat V'=\DLAnyTotal$ (SE $\DLAnyTotalSE$). The agreement of the secant with $\hat M$ and $\hat\Gamma(7)$ is consistent with $V$ being close to linear on $[0,0.6]$ and with little carryover beyond 7 days for 8--9\,pm opens; a secant cannot separate the two and does not validate the full-horizon gradient, which remains imprecise.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{../figures/rev/fig4_external_check.pdf}
+\caption{Drink Less: the slope between the randomized MRT and no-notification arms (orange) against the MRT-internal myopic term, $\Gamma(7)$ and the total gradient (blue), all per unit $p$ over 30 days, with 95\% CIs.}
+\label{fig:external}
+\end{figure*}
+
+\emph{Secondary analyses (descriptive).}
+\begin{itemize}
+\item \emph{24-hour opens} (any open from 8\,pm to 8\,pm the next day). The curve rises from $\hat M=\DLtwoM$ to $\hat\Gamma(29)=\DLtwoV$ (SE $\DLtwoVSE$); its point estimates suggest positive carryover, which is not detected.
+\item \emph{Message content.} The total gradient for the standard message is $\DLStdV$ (SE $\DLStdVSE$) and for the new message $\DLNewV$ (SE $\DLNewVSE$); their proximal terms are $\DLStdM$ and $\DLNewM$. Each raises one message and shrinks both other arms, so these are not message-vs-none contrasts.
+\item \emph{Negative control.} Before-8\,pm use cannot respond to that day's 8\,pm randomization. Its lag-0 term is $\DLNegZero$ (SE $\DLNegZeroSE$, $p=\DLNegZeroP$): not significant, though borderline.
+\item \emph{Tailoring by day in study} (Corollary~\ref{cor:tail}). The myopic moderation gradient is $\DLModMyopic$ (SE $\DLModMyopicSE$), so proximal effects shrink over the month. The total moderation gradient is $\DLModTotal$ (SE $\DLModTotalSE$), not estimated with useful precision.
+\item \emph{Sensitivity.} $\hat C_7=\BtwoCseven$ (B2), $\DLsensBzeroCseven$ (B0) and $\DLsensBthreeCseven$ (B3); $\DLdropCseven$ after dropping days 1--3; bootstrap SE $\DLbootSECseven$. The WCLS proximal effect times $T$ is $\DLwclsTimesT$ (vs.\ $\hat M=\DLM$). An incremental-intervention finite difference at odds $\times1.1$ gives $\DLinc$ (SE $\DLincSE$).
+\end{itemize}
+Detecting $C_7=M/2$ with 80\% power would need about \DLnForHalfM{} users.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\input{table2}}
+\caption{Estimates (SE) per unit sending probability (a local slope, extrapolated linearly), summed over the study, baseline B1. Drink Less: $T=30$ days, $m$ in days, $m_{\max}=29$; HeartSteps: $m$ in decisions (5 per day), $m_{\max}=25$ (5 days).}
+\label{tab:real}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{\input{tables/rev/expB}}
+\caption{Drink Less, 8--9\,pm opens: score estimator by baseline and summed lagged WCLS (estimate, SE), per unit $p$ over 30 days; and the simulation check E5 (W2, W3 and two calibrated worlds).}
+\label{tab:expB}
+\end{table}
+
+\emph{Estimator comparison (exploratory, not in the plan).} Table~\ref{tab:expB} compares the score estimator with summed lagged WCLS, $\hat\Gamma_W(m)=\sum_{\Delta\le m}\bar N_\Delta\hat\beta_\Delta$, where $\hat\beta_\Delta$ is the coefficient on $A_t-p$ in a regression of $Y_{t+\Delta}$ with pre-specified $H_t$ controls (time, its square, running mean, last outcome, last action and sends in the past week) and the SE is a person bootstrap. For $\hat C_7$ and $\hat\Gamma(29)$, WCLS with controls has \ExpBRatioLo--\ExpBRatioHi{} times the SE of the most precise score baseline; our pre-set rule calls ratios between 0.8 and 1 comparable precision, so we keep the score estimator; both B2 and WCLS with controls are far more precise at full horizon than the pre-specified B1.
+
+\paragraph{HeartSteps V1 (exploratory).} HeartSteps V1 \citep{klasnja2019heartsteps} offered 37 users activity suggestions at five decision points a day. Users were available at \HSavailRate\% of points, and a suggestion was sent with probability 0.6 when available. We use decision points on study days $\le 42$, excluding travel, $Y_t=\log(\text{steps in 30 min}+0.5)$ with unrecorded counts set to zero (the convention of the trial's analyses), and baseline B1; three sends recorded while unavailable are treated as $A_t=0$. Then $\hat M=\HSM$ (SE $\HSMSE$; WCLS $\hat\beta=\HSwclsBeta$ per decision), $\hat\Gamma(25)=\HSGtf$ (SE $\HSGtfSE$) and the full horizon gives $\HSfull$ (SE $\HSfullSE$). The zero-imputed outcome is a recorded outcome, so Proposition~\ref{prop:id} applies to it, but it mixes activity with non-wear. We do not detect treatment-dependent recording: the step count was recorded after \ExpDObsSent\% of sends and \ExpDObsNot\% of non-sends (paired difference \ExpDDiff{} points, 95\% CI $[\ExpDDiffLo,\ExpDDiffHi]$), and the horizon curve of the recording indicator is null. The estimate obtained by dropping missing counts (appendix) is implausibly large and remains unexplained, so we do not interpret it. Steps 30--120 minutes after the decision show no detected displacement ($\hat\Gamma(25)=\HSdispGtf$, SE $\HSdispGtfSE$). As Proposition~\ref{prop:var} predicts, at $n=37$ effects beyond a few decisions are not estimable with useful precision from micro-randomization alone.
+
+\section{Limits}\label{sec:limits}
+\begin{itemize}
+\item \emph{Local, not global.} The gradient says which way to move from the trial policy, not where the optimum is. The Drink Less secant agrees with the proximal and 7-day estimates; that need not hold in general. The comparator is a change in the sending probability at existing decision points; changing their number or timing, or moving to deterministic sending, are different policies.
+\item \emph{Long memory is expensive.} Truncated curves should not be reported as ``the'' total effect; we show the whole curve with simultaneous bands. Data-driven choice of the truncation, as in \citet{johari2026tpg}, is an alternative we do not pursue.
+\item \emph{Whose outcome?} The sign of $V'$ answers ``nudge more?'' only for the chosen outcome. App opens and step counts are proxies: engagement may be instrumental to the user's goal or may displace other activity, and who chooses the outcome is a design decision (CALE-AI RQ3). The identity gives a gradient for any logged outcome, so a vector of gradients (engagement, disengagement, a burden proxy such as disabling notifications where logged) exposes trade-offs. Mechanism needs designs or mixed-methods data that the gradient does not supply.
+\item \emph{Mechanism-agnostic.} A negative carryover term could reflect burden, habituation or displacement in time; the estimand does not distinguish them.
+\item \emph{Adaptive logging.} For policies that pool learning across persons, the identity holds decision by decision, but person-level i.i.d.\ inference does not; adaptive-data inference is required \citep{zhang2021statistical}.
+\item \emph{Units.} Effects are per unit of $p$, a linear extrapolation of a local slope; we also state them per $+0.1$.
+\item \emph{Structural curves.} Recovery curves are not identified by the same logs when opportunities are outcome-gated; the gradient sidesteps that problem rather than solving it.
+\item \emph{Scope of the theory.} Proposition~\ref{prop:var} is a null-effect result, and the HeartSteps analysis is exploratory. The distal-effect cross-check reproduces \texttt{dcee} exactly as a special case of our estimator, but our B2 baseline sits consistently below it, beyond its bootstrap interval for some fold splits (Appendix~A).
+\end{itemize}
+
+\section{CALE-AI Reporting Items}
+\begin{itemize}
+\item \emph{Intervention:} daily 8\,pm notifications (Drink Less) and contextual walking suggestions (HeartSteps), both from non-learning randomized policies.
+\item \emph{Comparison policy:} the trial's own randomization at $p=0.6$, perturbed infinitesimally; for Drink Less, also the randomized no-notification arm.
+\item \emph{Population:} adult app users in the UK (Drink Less) and US adults (HeartSteps).
+\item \emph{Context:} availability-gated decisions.
+\item \emph{Outcome:} 8--9\,pm, 24-hour and same-day app opens; log step counts.
+\item \emph{Method:} score-function horizon curve with person-level inference.
+\item \emph{Assumptions:} sequential randomization, known probabilities, no interference between persons.
+\item \emph{Adaptation mechanism:} burden and availability feedback, not modelled.
+\item \emph{Horizon:} 30 days and 42 days, within the trial.
+\item \emph{Unintended effects:} a negative control, displacement outcomes and carryover terms.
+\end{itemize}
+
+\paragraph{Takeaway.} A proximal effect asks whether a nudge helps now; the horizon curve asks whether to nudge more, and an MRT answers it locally for any horizon it can estimate precisely. Report $\Gamma(m)$, not only $\Gamma(0)$; state the horizon and the outcome; audit what the trial could have detected; and if long horizons matter, design for them with a run-in or a parallel rate arm.
+
+\paragraph{Reproducibility, data and disclosure.} All numbers are produced by code from stored result files; \ifarchive code, configurations, results and the analysis plan are in an anonymized archive (\ArchiveLink).\else code, configurations, results and the analysis plan (SHA-256 prefix \texttt{\PlanSHA}) will be released after review.\fi{} Both datasets are publicly posted by their trial teams (HeartSteps V1 under CC BY 4.0; Drink Less on OSF, with no licence stated). We use them for secondary analysis only, do not redistribute participant-level data, and collected no new data. AI coding and writing assistance was used in preparing this work; the authors checked all derivations and results.
+
+\bibliography{refs}
+
+\appendix
+\section{Appendix: Analysis Plan and Deviations}
+The Drink Less analysis plan (\texttt{ANALYSIS\_PLAN.md}, commit \texttt{\PlanCommit}) was committed before any outcome values were displayed or analysed; before the commit only column names and design columns had been displayed. Deviations and additions:
+\begin{itemize}
+\item Early/late split (days 1--15 vs.\ 16--30; added after the plan, exploratory): myopic $\DLEarlyM$ and total $\DLEarlyV$ (SE $\DLEarlyVSE$) early; $\DLLateM$ and $\DLLateV$ (SE $\DLLateVSE$) late.
+\item Session logs (Dataset~C) were used for the external check, as planned; the timestamp file (Dataset~B) was not needed and not used.
+\item Distal-effect cross-check (specified before it was run but not in \texttt{ANALYSIS\_PLAN.md}; exploratory; HeartSteps V1). Distal outcome: mean log daily steps over days 36--42 ($n=\ExpFN$; users without steps in those days excluded); decisions on days 1--35. \texttt{MRTAnalysis::dcee} (v\ExpFRVersion, lm nuisance, marginal effect, scaled by decision rows per person) gives $\hat V'=\ExpFDcee$ (SE \ExpFDceeSE). With lm nuisance it equals our score estimator with baseline $(1-p)\hat\mu_1+p\hat\mu_0$, which reproduces it to four decimals ($\ExpFRepro$), so summed DCEEs and the distal $V'$ coincide as Corollary~\ref{cor:lags} states. Pre-set comparisons (paired person bootstrap): B0 gives $\ExpFScoreBzero$ (SE \ExpFScoreBzeroSE), too imprecise to test agreement; B2 gives $\ExpFScoreBtwo$ (SE \ExpFScoreBtwoSE; difference $\ExpFDiffBtwo$, CI $[\ExpFDiffBtwoLo,\ExpFDiffBtwoHi]$). B2 lies below \texttt{dcee} under all \FoldSplits{} fold splits we ran (difference $\FoldDiffMin$ to $\FoldDiffMax$), and the CI excludes 0 for \FoldExcl{} of them, including the first; under a re-randomized null the paired CI covers 0 in \NullCov\% of \NullDraws{} draws. We did not identify the source of this offset at $n=\ExpFN$.
+\item Added after the plan (exploratory): the estimator comparison (Table~\ref{tab:expB}); and moderation by baseline AUDIT score. Users at or above the median AUDIT score (\ExpEMedian; $n=\ExpENHigh$) have $\hat M=\ExpEHighM$ (SE $\ExpEHighMSE$) and $\hat\Gamma(7)=\ExpEHighGseven$ (SE $\ExpEHighGsevenSE$); users below it ($n=\ExpENLow$) have $\ExpELowM$ (SE $\ExpELowMSE$) and $\ExpELowGseven$ (SE $\ExpELowGsevenSE$); the differences are $\ExpEDiffM$ (SE $\ExpEDiffMSE$) and $\ExpEDiffGseven$ (SE $\ExpEDiffGsevenSE$).
+\item HeartSteps with missing counts dropped (our missing-data rule; \HSmissNA\% missing): $\hat\Gamma(25)=\HSGtfNA$ (SE $\HSGtfNASE$) and full horizon $\HSfullNA$ (SE $\HSfullNASE$), about $\HSfullNAperDecTenth$ log-steps per decision for $+0.1$ in $p$; no single person moves it by more than \HSJkShift\%; not interpreted (Section~\ref{sec:trials}).
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{\input{tables/rev/expA}}
+\caption{E4: reachable reversal worlds ($r>1$) calibrated to Drink Less. Mechanism B (burden, memory $\lambda$) or D (displacement, decay $\rho$); true $M$, $C_7$, $V'$ per unit $p$; clip\% = person-days at the probability bound; power (\%) of the one-sided test of $V'<0$ at $n=349$ by baseline (1,000 replications). $^\dagger$true $C_7$ below the observed Drink Less lower bound; $^\ast$more than half of person-days clipped. \ifarchive All cells are in the archive's supplement.\fi}
+\label{tab:expA}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{\input{tables/rev/expC_compact}}
+\caption{E6: the variance law under the sharp null (ranges over sizes, $\tau^2/\sigma^2$ and windows; 500 replications per setting). Identity: simulated over first display of Proposition~\ref{prop:var}, B0/B1; (3): simulated over closed form; run-in net: precision gain per person-day of a $T/4$ run-in at full horizon (over sizes and $\tau^2/\sigma^2$); $^\ddagger$computed for i.i.d., AR(0.6) and drift only. \ifarchive Full table in the archive's supplement.\fi}
+\label{tab:expC}
+\end{table}
+
+\end{document}

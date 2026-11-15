@@ -1,0 +1,6 @@
+# EXP-E (REV-025, exploratory): Drink Less moderation by baseline AUDIT score
+p: 0.6
+baseline: B1
+windows: [0, 7]
+n_boot: 2000
+split: "x = 1{AUDIT_score >= median over the 349 MRT persons}"

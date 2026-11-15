@@ -1,0 +1,8 @@
+# FIN-003: one B2 definition and one fold map for every printed B2 number.
+# B2 as in ANALYSIS_PLAN.md: 5-fold cross-fitted ridge on H_t features, including weekday when derivable.
+# Folds: persons ordered by SHA-256("seed:id"), assigned round-robin (pgrad.baselines.person_folds).
+n_folds: 5
+fold_seed: 20261115
+ridge_alpha: 1.0
+drinkless_outcomes: [primary_outcome, outcome_24hour]
+alt_fold_seeds: 20          # sensitivity: fold seeds 20261116 ... 20261135

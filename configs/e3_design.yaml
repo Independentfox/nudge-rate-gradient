@@ -1,0 +1,13 @@
+seed: 20261118
+p: 0.6
+sigma2: 1.0
+tau2: 0.5
+reps: 500
+sizes: [[349, 30], [37, 210], [1000, 100]]
+runin_frac: 0.25
+windows: [0, 1, 4, 9, 19, 49]
+b2_windows: [0, 4, 19]
+deltas: [0.1, 0.3]
+block: {30: 7, 100: 7, 210: 35}
+block_delta: 0.3
+hybrid_delta: 0.1

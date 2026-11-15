@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccc}
+\toprule
+World & $\beta_0$ & $\beta_1$ & $\kappa$ & $\lambda$ & gated & trend \\
+\midrule
+W0 & 0 & 0 & 0 & 0.9 & no & 0 \\
+W1 & 1 & 0 & 0 & 0.9 & no & 0 \\
+W2 & 1 & 0.25 & 0.12 & 0.9 & no & 0 \\
+W3 & 1 & 0.25 & 0.12 & 0.9 & yes & 0.02 \\
+E2 grid & 1 & 0.25 & \{0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3\} & \{0.5, 0.8, 0.9, 0.97\} & yes & 0.02 \\
+\midrule
+\multicolumn{7}{p{0.95\columnwidth}}{\footnotesize $Y_t=\mu_i+\text{trend}\cdot(t-1)+A_t(\beta_0-\beta_1B_t)-\kappa B_t+\varepsilon_t$, $\mu_i\sim N(0,1)$, $\varepsilon_t\sim N(0,1)$ i.i.d., $B_{t+1}=\lambda B_t+A_t$, $B_1=0$; gated: $I_t\sim\mathrm{Bern}(\mathrm{expit}(1.5-0.5B_t+0.4(Y_{t-1}-\mu_i)))$; $p=0.6$. E1: 1000 reps; E2: truth on 60,000 persons; E3: null model, $\sigma^2=1$, $\tau^2=0.5$, 500 reps. Values chosen for illustration.} \\
+\bottomrule
+\end{tabular}

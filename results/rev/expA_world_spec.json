@@ -1,0 +1,207 @@
+{
+ "code_sha256": {
+  "configs/e1_identity.yaml": "d2bd7822b65da4a3",
+  "configs/e2_signmap.yaml": "ec8cfc91034a659d",
+  "configs/e3_design.yaml": "bd89447d6a838d60",
+  "configs/e4_drinkless.yaml": "435450838b74779a",
+  "configs/e5_heartsteps.yaml": "5c1e3071e7800700",
+  "configs/rev/expA.yaml": "f42b5a53058f065b",
+  "configs/rev/expC.yaml": "6bc5d59d59d74ae8",
+  "configs/rev/expD.yaml": "7e9e62d30e1d62b0",
+  "configs/rev/expE.yaml": "f8ba40ceee0e6f17",
+  "configs/rev/expF.yaml": "8949c3f4b1f74d57",
+  "experiments/__init__.py": "e3b0c44298fc1c14",
+  "experiments/common.py": "5e3be93bb49b29a0",
+  "experiments/e1_identity.py": "4b1cda260744bae7",
+  "experiments/e2_signmap.py": "a9ed3b7d118de3bf",
+  "experiments/e3_design.py": "441c42529e20ef2e",
+  "experiments/e3_formulas.py": "6c8957132cd043d6",
+  "experiments/e4_drinkless.py": "2d59d550a6423c83",
+  "experiments/e5_heartsteps.py": "43f51e0735361d60",
+  "experiments/rev/__init__.py": "e3b0c44298fc1c14",
+  "experiments/rev/common_rev.py": "421d677a019cdfaf",
+  "experiments/rev/expA_calibrated.py": "cdae02aa51112674",
+  "experiments/rev/expC_variance_robustness.py": "13c650c08a1aff07",
+  "experiments/rev/expD_hs_missingness.py": "e139ea8228913ed2",
+  "experiments/rev/expE_moderation.py": "6b90ab8134cd2e51",
+  "experiments/rev/expF_score.py": "c0fb168568d2532c",
+  "pgrad/__init__.py": "ab79794009e89f81",
+  "pgrad/baselines.py": "7b4189f4d316f38f",
+  "pgrad/design.py": "86e844efbed48af4",
+  "pgrad/estimator.py": "d91e89848c670174",
+  "pgrad/io_drinkless.py": "9400d6d078079ef8",
+  "pgrad/io_heartsteps.py": "1206a9e95ffac8db",
+  "pgrad/ope.py": "cddaa727ddf0f115",
+  "pgrad/results.py": "45f5f28259e16843",
+  "pgrad/scores.py": "53ab031e84b9f9f0",
+  "pgrad/sim.py": "186bb96a09716472",
+  "pgrad/sim_binary.py": "7cdb9fed08d870cb",
+  "pgrad/wcls.py": "4bfd4feb1955bb7e",
+  "scripts/design_check.py": "6a94528c2ca59ecd",
+  "scripts/make_figures.py": "dfc317a491034b4a",
+  "scripts/make_tables.py": "0d01a018cf595e9b",
+  "scripts/rev/eq3_check.py": "cf2cb2054e0325e9",
+  "scripts/rev/trace_numbers.py": "768888fd6481ed8c",
+  "scripts/verify.py": "a5fdb34a47289332"
+ },
+ "config": {
+  "source": "configs/e1_identity.yaml, e2_signmap.yaml, e3_design.yaml; pgrad/sim.py"
+ },
+ "environment": {
+  "matplotlib": "3.11.2",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "python": "3.11.14",
+  "pyyaml": "6.0.3",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.17.1"
+ },
+ "experiment": "expA_world_spec",
+ "git": "35547cbfe270ecc07d0953ef922b7a26b66eec13-dirty",
+ "results": {
+  "E1": {
+   "baselines": [
+    "B0",
+    "B1",
+    "B2"
+   ],
+   "p": 0.6,
+   "reps": 1000,
+   "seed": 20261114,
+   "sizes": [
+    [
+     349,
+     30
+    ],
+    [
+     37,
+     210
+    ]
+   ],
+   "truth_persons": {
+    "fd_h": [
+     0.02,
+     0.01
+    ],
+    "n_fd": {
+     "30": 400000,
+     "210": 40000
+    },
+    "n_lag": {
+     "30": 200000,
+     "210": 20000
+    }
+   },
+   "windows": [
+    0,
+    7,
+    "last"
+   ]
+  },
+  "E2": {
+   "T": 30,
+   "base_world": "W3",
+   "kappa": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3
+   ],
+   "lam": [
+    0.5,
+    0.8,
+    0.9,
+    0.97
+   ],
+   "note": "other parameters as in the base world; detectability uses the per-person SD from n_truth simulated persons scaled to trial_n",
+   "p": 0.6,
+   "seed": 20261115,
+   "trial_n": 349,
+   "truth_persons": 60000
+  },
+  "E3": {
+   "deltas": [
+    0.1,
+    0.3
+   ],
+   "hybrid_delta": 0.1,
+   "model": "null: Y = mu_i + eps, mu ~ N(0, tau2), eps ~ N(0, sigma2) iid; run-in outcomes from the same model",
+   "p": 0.6,
+   "reps": 500,
+   "runin_frac": 0.25,
+   "seed": 20261118,
+   "sigma2": 1.0,
+   "sizes": [
+    [
+     349,
+     30
+    ],
+    [
+     37,
+     210
+    ],
+    [
+     1000,
+     100
+    ]
+   ],
+   "tau2": 0.5,
+   "windows": [
+    0,
+    1,
+    4,
+    9,
+    19,
+    49
+   ]
+  },
+  "common": {
+   "action": "A_t = I_t * Bernoulli(p), p = 0.6",
+   "burden": "B_{t+1} = lam*B_t + A_t, B_1 = 0",
+   "gating_W3": "I_t ~ Bernoulli(expit(1.5 - 0.5*B_t + 0.4*(Y_{t-1} - mu_i))), Y_0 - mu = 0; ungated worlds: I_t = 1",
+   "noise": "eps_t ~ N(0, 1) iid  (sigma^2 = 1)",
+   "outcome": "Y_t = mu_i + trend*(t-1) + A_t*(beta0 - beta1*B_t) - kappa*B_t + eps_t",
+   "person_intercept": "mu_i ~ N(0, 1)  (tau^2 = 1)",
+   "reason": "chosen for illustration in the planning documents (W0 null; W1 proximal effect only; W2 habituation + burden; W3 = W2 + outcome-gated availability + time trend); no further justification was recorded",
+   "truth": "forced excursions with common random numbers (pgrad.sim.lag_effects); central finite difference of V(p) at h = 0.02 as a check"
+  },
+  "wall_time_s": 0.0,
+  "worlds": {
+   "W0": {
+    "beta0": 0.0,
+    "beta1": 0.0,
+    "gated": false,
+    "kappa": 0.0,
+    "lam": 0.9,
+    "trend": 0.0
+   },
+   "W1": {
+    "beta0": 1.0,
+    "beta1": 0.0,
+    "gated": false,
+    "kappa": 0.0,
+    "lam": 0.9,
+    "trend": 0.0
+   },
+   "W2": {
+    "beta0": 1.0,
+    "beta1": 0.25,
+    "gated": false,
+    "kappa": 0.12,
+    "lam": 0.9,
+    "trend": 0.0
+   },
+   "W3": {
+    "beta0": 1.0,
+    "beta1": 0.25,
+    "gated": true,
+    "kappa": 0.12,
+    "lam": 0.9,
+    "trend": 0.02
+   }
+  }
+ }
+}

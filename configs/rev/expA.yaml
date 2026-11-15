@@ -1,0 +1,24 @@
+# EXP-A: Drink-Less-calibrated reversal detectability (revision plan section 11)
+T: 30
+p: 0.6
+n_trial: 349
+reps: 1000
+rep_chunk: 100
+baselines: [B0, B1, B2]
+lam: [0.5, 0.8, 0.9, 0.97]        # mechanism B memories
+rho: [0.5, 0.9]                   # mechanism D weight decay
+lam_for_D: 0.9                    # burden memory used for the calibration of mechanism D
+L: 14                             # displacement window (days)
+r: [0.0, 0.25, 0.5, 1.0, 1.5, 2.0]  # true C_29 = -r * M; r > 1 is a reversal
+search: {B: [-0.15, 0.30], D: [-0.30, 0.60]}  # kappa (B) and delta (D) search ranges
+search_points: 91
+n_solve: 10000
+n_truth: 50000
+n_fd: 200000
+fd_h: 0.02
+n_calib: 50000
+calib_start: [-3.0, 0.5, -0.03, 0.14, 0.02]   # a0, sa, c, beta0, beta1
+calib_lower: [-8.0, 0.0, -0.5, -1.0, -1.0]
+calib_upper: [2.0, 3.0, 0.5, 1.0, 1.0]
+calib_xscale: [1.0, 0.3, 0.02, 0.05, 0.01]
+processes: 3

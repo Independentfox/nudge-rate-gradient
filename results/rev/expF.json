@@ -1,0 +1,171 @@
+{
+ "code_sha256": {
+  "configs/e1_identity.yaml": "d2bd7822b65da4a3",
+  "configs/e2_signmap.yaml": "ec8cfc91034a659d",
+  "configs/e3_design.yaml": "bd89447d6a838d60",
+  "configs/e4_drinkless.yaml": "435450838b74779a",
+  "configs/e5_heartsteps.yaml": "5c1e3071e7800700",
+  "configs/rev/expA.yaml": "f42b5a53058f065b",
+  "configs/rev/expB.yaml": "d82516f9578dc3ff",
+  "configs/rev/expC.yaml": "6bc5d59d59d74ae8",
+  "configs/rev/expD.yaml": "7e9e62d30e1d62b0",
+  "configs/rev/expE.yaml": "f8ba40ceee0e6f17",
+  "configs/rev/expF.yaml": "8949c3f4b1f74d57",
+  "experiments/__init__.py": "e3b0c44298fc1c14",
+  "experiments/common.py": "5e3be93bb49b29a0",
+  "experiments/e1_identity.py": "4b1cda260744bae7",
+  "experiments/e2_signmap.py": "a9ed3b7d118de3bf",
+  "experiments/e3_design.py": "441c42529e20ef2e",
+  "experiments/e3_formulas.py": "6c8957132cd043d6",
+  "experiments/e4_drinkless.py": "2d59d550a6423c83",
+  "experiments/e5_heartsteps.py": "43f51e0735361d60",
+  "experiments/rev/__init__.py": "e3b0c44298fc1c14",
+  "experiments/rev/common_rev.py": "421d677a019cdfaf",
+  "experiments/rev/expA_calibrated.py": "cdae02aa51112674",
+  "experiments/rev/expB_estimators.py": "fb5ca8214b3a9b68",
+  "experiments/rev/expC_variance_robustness.py": "13c650c08a1aff07",
+  "experiments/rev/expD_hs_missingness.py": "e139ea8228913ed2",
+  "experiments/rev/expE_moderation.py": "6b90ab8134cd2e51",
+  "experiments/rev/expF_score.py": "328cd533b12a9019",
+  "pgrad/__init__.py": "ab79794009e89f81",
+  "pgrad/baselines.py": "7b4189f4d316f38f",
+  "pgrad/design.py": "86e844efbed48af4",
+  "pgrad/estimator.py": "d91e89848c670174",
+  "pgrad/io_drinkless.py": "9400d6d078079ef8",
+  "pgrad/io_heartsteps.py": "1206a9e95ffac8db",
+  "pgrad/ope.py": "cddaa727ddf0f115",
+  "pgrad/results.py": "45f5f28259e16843",
+  "pgrad/scores.py": "53ab031e84b9f9f0",
+  "pgrad/sim.py": "186bb96a09716472",
+  "pgrad/sim_binary.py": "7cdb9fed08d870cb",
+  "pgrad/wcls.py": "a3c6dcc329bf925c",
+  "scripts/design_check.py": "6a94528c2ca59ecd",
+  "scripts/make_figures.py": "70eb8e12771a4074",
+  "scripts/make_tables.py": "37be8fb45ef2e1de",
+  "scripts/rev/eq3_check.py": "cf2cb2054e0325e9",
+  "scripts/rev/make_macros.py": "3454b1821fe33daa",
+  "scripts/rev/make_macros_expA.py": "edd6d99bc6d6259b",
+  "scripts/rev/make_macros_expC.py": "9d36bd93090c478c",
+  "scripts/rev/trace_numbers.py": "768888fd6481ed8c",
+  "scripts/verify.py": "a5fdb34a47289332"
+ },
+ "config": {
+  "controls": [
+   "decision index (nogap)",
+   "log(steps in 30 min before the decision + 0.5), zero-imputed"
+  ],
+  "decision_days": [
+   1,
+   35
+  ],
+  "distal_days": [
+   36,
+   42
+  ],
+  "distal_outcome": "mean over distal days with any recorded Jawbone minute of log(daily steps + 0.5)",
+  "n_boot": 1000,
+  "n_folds": 5,
+  "p": 0.6,
+  "ridge_alpha": 1.0
+ },
+ "environment": {
+  "matplotlib": "3.11.2",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "python": "3.11.14",
+  "pyyaml": "6.0.3",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.17.1"
+ },
+ "experiment": "expF",
+ "git": "f862f07e0ecba251387bdab52f7aa35c66c1b00f-dirty",
+ "results": {
+  "comparison": {
+   "B0": {
+    "agree": true,
+    "boot_reps_used": 1000,
+    "difference": -38.913028793182434,
+    "hi": 47.08186556798449,
+    "lo": -118.82909093146814,
+    "paired": true,
+    "se_boot": 43.10925214907632
+   },
+   "B2": {
+    "agree": false,
+    "boot_reps_used": 1000,
+    "difference": -2.398301614284684,
+    "hi": -0.45904282398320767,
+    "lo": -4.86256280831251,
+    "paired": true,
+    "se_boot": 1.117090884284301
+   }
+  },
+  "data": {
+   "Nbar": 138.25714285714287,
+   "distal_days_observed": {
+    "max": 7,
+    "median": 7.0,
+    "min": 1
+   },
+   "excluded_users_no_distal_steps": [
+    1,
+    29
+   ],
+   "n": 35,
+   "n_available": 4839,
+   "n_decisions": 6044
+  },
+  "dcee": {
+   "beta": -0.00503652977426081,
+   "beta_se": 0.0166717554446905,
+   "ci_t": [
+    -6.72051584019919,
+    4.9810423570202
+   ],
+   "df": 34,
+   "estimate": -0.869736741589496,
+   "se": 2.87897399736313,
+   "tbar_rows": 172.685714285714
+  },
+  "dcee_V": {
+   "beta": -0.00503652977426081,
+   "beta_se": 0.0166717554446905,
+   "estimate": -0.869736741589496,
+   "multiplier_rows_per_person": 172.685714285714,
+   "note": "V' = Tbar_rows x beta; the plan's N-bar (available decisions) does not match dcee's default weighting and is not used",
+   "se": 2.87897399736313
+  },
+  "dcee_weighting": "dcee default omega_t = 1/Tbar, Tbar = rows per person (all decision rows); beta = Tbar^-1 sum_t E[I_t tau_t]; V' = Tbar * beta (Tbar recomputed per bootstrap sample)",
+  "definition": "mean over distal days with any recorded Jawbone minute of log(daily steps + 0.5)",
+  "diagnostic": {
+   "dcee_baseline_crossfitted_by_person": {
+    "estimate": -0.6672728814093492,
+    "se_t": 2.9992680000331102
+   },
+   "dcee_reproduced_in_python": {
+    "estimate": -0.8697367415895586,
+    "se_t": 2.9208744065429753
+   },
+   "label": "diagnostic added after seeing the disagreement; the pre-set comparison above is unchanged",
+   "note": "dcee with lm nuisance and default weights equals the score estimator with baseline (1-p) mu1_hat + p mu0_hat (in-sample OLS); the two estimates differ only through their baselines"
+  },
+  "label": "not in ANALYSIS_PLAN.md; chosen in revision (plan default)",
+  "r_versions": {
+   "MRTAnalysis": "0.4.1",
+   "R": "R version 4.6.2 (2026-10-29)"
+  },
+  "score": {
+   "B0": {
+    "estimate": -39.78276553477193,
+    "se_boot": 43.7991564439902,
+    "se_t": 44.99866884914615
+   },
+   "B2": {
+    "estimate": -3.26803835587418,
+    "se_boot": 3.070130668795888,
+    "se_t": 3.119234606196793
+   }
+  },
+  "wall_time_s": 0.0
+ }
+}

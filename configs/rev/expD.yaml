@@ -1,0 +1,5 @@
+# EXP-D (REV-023): does sending change whether the 30-minute step count is recorded?
+p: 0.6
+windows: [0, 7, 25]
+baselines: [B0, B1]
+outcome: "R_t = 1{jbsteps30 observed} on HeartSteps decision points (days <= 42, travel excluded)"

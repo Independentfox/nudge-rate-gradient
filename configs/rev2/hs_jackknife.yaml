@@ -1,0 +1,2 @@
+# FIN-010: leave-one-person-out influence, HeartSteps V1, baseline B1
+windows: [25]   # plus the full horizon (T - 1 = 209)

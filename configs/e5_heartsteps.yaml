@@ -1,0 +1,4 @@
+seed: 20261117
+n_boot: 2000
+m_max: 25
+carry_windows: [5, 7, 10, 25]

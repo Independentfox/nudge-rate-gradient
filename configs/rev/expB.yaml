@@ -1,0 +1,16 @@
+# EXP-B: summed lagged WCLS vs score estimator (revision plan section 11)
+# WCLS controls fixed before any comparison: [1, t/T, (t/T)^2, running mean of past Y, Y_{t-1}, A_{t-1}, sends in previous 7 decisions]
+drinkless_outcomes: [primary_outcome, outcome_24hour]
+n_boot_data: 2000
+n: 349
+T: 30
+p: 0.6
+reps: 500
+chunk: 25
+n_boot_sim: 500
+n_truth: 100000
+linear_worlds: [W2, W3]
+calibrated_cells:
+  - {mechanism: B, memory: 0.9, r: 0.5}
+  - {mechanism: B, memory: 0.9, r: 1.5}
+processes: 3

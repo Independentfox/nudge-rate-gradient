@@ -1,0 +1,7 @@
+# FIN-011: re-randomized sharp null for the B2 vs dcee comparison (HeartSteps distal cross-check)
+draws: 500
+n_boot: 500
+n_folds: 5
+fold_seed: 20261115
+ridge_alpha: 1.0
+seed_index: 6      # rng = SeedSequence(20261115).spawn(7)[6]

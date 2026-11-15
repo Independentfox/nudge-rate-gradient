@@ -1,0 +1,20 @@
+p: 0.6
+sigma2: 1.0
+tau2_over_sigma2: [0.16, 0.5]
+sizes: [[349, 30], [37, 210], [1000, 100]]
+noise: [iid, ar0.3, ar0.6, drift]
+ar_phi: {ar0.3: 0.3, ar0.6: 0.6}
+drift_total_sd: 0.5
+availability: {base: 1.0, variant_prob: 0.8, variant_sizes: [[37, 210]]}
+baselines: [B0, B1, B1_runin, B2]
+runin_frac: 0.25
+windows: [0, 1, 4, 9, 19, last]
+runin_cost:
+  T0_fracs: [0.0, 0.125, 0.25, 0.5, 1.0]
+  windows: [last, 7]
+  report_noise: [iid, ar0.6, drift]
+reps: 500
+b2_reps: 500
+chunk_reps: 25
+processes: 6
+seed_order: "exp_seed('expC').spawn(n_cells), one child per cell in the order of results/cells (loops: availability [1.0, then 0.8 at (37,210)], size, tau2/sigma2, noise); within a cell the child spawns one grandchild per chunk of reps for B0/B1, then one for the B2 replications"

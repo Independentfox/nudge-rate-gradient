@@ -1,0 +1,10 @@
+# EXP-F (REV-024): distal-effect cross-check. Not in ANALYSIS_PLAN.md; chosen in revision
+# (plan default): HeartSteps V1, distal outcome over study days 36-42, decisions on days 1-35.
+p: 0.6
+decision_days: [1, 35]          # calendar study days (travel excluded), 1-based
+distal_days: [36, 42]           # Jawbone daily steps, 1-based study days (nogap)
+distal_outcome: "mean over distal days with any recorded Jawbone minute of log(daily steps + 0.5)"
+controls: ["decision index (nogap)", "log(steps in 30 min before the decision + 0.5), zero-imputed"]
+n_boot: 1000
+n_folds: 5
+ridge_alpha: 1.0

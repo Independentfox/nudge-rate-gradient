@@ -1,0 +1,12 @@
+Drink Less MRT data: source and terms (recorded 2026-11-14)
+
+Source: OSF project https://osf.io/w3szp/ "MRT: optimising the notification policy to improve engagement"
+(parent project "Drink Less", osf.io/q8mua). Files: FINAL Dataset_A.rds .. _D.rds and
+"FINAL Data Dictionary for 4 shared datasets .docx". Public; downloaded via the OSF API on 2026-11-14.
+
+Licence: none stated on the OSF project or its parent (checked through the OSF API). The data were
+shared publicly by the trial team to accompany Bell et al. (2023), JMIR mHealth 11:e38342.
+Use here: non-commercial research and secondary analysis, with citation of the OSF project and
+Bell et al. (2023). The raw files are not redistributed in this repository (data/raw is git-ignored).
+
+Open item for the human author: confirm reuse terms with the data owners before publication.
