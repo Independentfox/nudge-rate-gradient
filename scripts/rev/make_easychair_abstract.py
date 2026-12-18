@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 P = ROOT / "paper"
 defs = {}
-for f in ("numbers.tex", "numbers_rev.tex"):
+for f in ("numbers.tex", "numbers_rev.tex", "numbers_cr.tex"):
     defs.update(dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (P / f).read_text())))
 tex = (P / "paper.tex").read_text()
 a = tex[tex.index(r"\begin{abstract}") + len(r"\begin{abstract}"):tex.index(r"\end{abstract}")].strip()

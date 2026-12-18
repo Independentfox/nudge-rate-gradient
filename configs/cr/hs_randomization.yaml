@@ -1,0 +1,9 @@
+# Camera-ready: randomization test of the HeartSteps horizon curve (baseline B1) under the sharp null.
+# Outcomes, availability and missingness are kept; A_t is redrawn ~ Bernoulli(0.6) at available
+# decisions, so every effect is exactly 0. Studentized two-sided p-value and t-interval coverage.
+draws: 4000
+windows: [0, 25]          # plus the full horizon T-1
+outcomes: [log_steps30, log_steps30_na]
+seed_index: 0             # rng = SeedSequence(20261115).spawn(2)[0]
+runin_decisions: [5, 10]  # sensitivity: score only decisions t >= 5 (day 2 on) or t >= 10 (day 3 on);
+                          # earlier outcomes still feed the B1 running mean (a run-in, as in Prop. 2)

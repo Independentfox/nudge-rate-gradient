@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "paper"
 PY = sys.executable
-GENERATED = ["numbers.tex", "table2.tex", "numbers_rev.tex"]
+GENERATED = ["numbers.tex", "table2.tex", "numbers_rev.tex", "numbers_cr.tex"]
 
 # Numbers typed in the revised TeX (each with its source); checked against configs/JSON in trace_numbers.py
 # for the submitted version, and listed here for the additions made in revision.
@@ -67,6 +67,7 @@ def regenerate_and_compare():
         saved[f] = f.read_bytes()
     subprocess.run([PY, str(ROOT / "scripts" / "make_tables.py")], cwd=ROOT, check=True, capture_output=True)
     subprocess.run([PY, str(ROOT / "scripts" / "rev" / "make_macros.py")], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run([PY, str(ROOT / "scripts" / "cr" / "make_macros_cr.py")], cwd=ROOT, check=True, capture_output=True)
     rows = []
     for f, b in saved.items():
         same = f.read_bytes() == b
@@ -79,7 +80,7 @@ def regenerate_and_compare():
 
 def macros_defined():
     defs = {}
-    for f in ("numbers.tex", "numbers_rev.tex"):
+    for f in ("numbers.tex", "numbers_rev.tex", "numbers_cr.tex"):
         defs.update(dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (PAPER / f).read_text())))
     return defs
 

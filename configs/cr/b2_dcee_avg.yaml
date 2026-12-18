@@ -1,0 +1,11 @@
+# Camera-ready: B2 vs dcee (HeartSteps distal cross-check) with repeated cross-fitting.
+# B2 contributions are averaged over fold seeds 20261115 ... 20261135 (the fixed split and the 20
+# alternatives already reported); paired person bootstrap of (averaged B2 - dcee), dcee refitted on
+# every resample; re-randomized sharp null for the averaged difference.
+n_folds: 5
+fold_seed: 20261115
+n_fold_seeds: 21
+ridge_alpha: 1.0
+n_boot: 2000
+null_draws: 500
+seed_index: 1            # rng = SeedSequence(20261115).spawn(2)[1]

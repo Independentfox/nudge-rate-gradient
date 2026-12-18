@@ -1,5 +1,5 @@
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
-\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
 \usepackage[hyphens]{url}  % DO NOT CHANGE THIS
 \usepackage{graphicx} % DO NOT CHANGE THIS
 \urlstyle{rm} % DO NOT CHANGE THIS
@@ -14,14 +14,19 @@
 \usepackage{xcolor}
 \pdfinfo{
 /TemplateVersion (2027.1)
+/Title (Should the AI Nudge More? Micro-Randomized Trials Identify the Total Rate Gradient, Not Just the Proximal Effect)
+/Author (Manav Punjabi, Devanshi Gupta)
 }
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \setcounter{secnumdepth}{2}
 \input{numbers}
 \input{numbers_rev}
+\input{numbers_cr}
+\nocopyright
 \newif\ifarchive
-\InputIfFileExists{archive_link}{}{}
+\archivetrue
+\newcommand{\ArchiveLink}{\url{https://github.com/Independentfox/nudge-rate-gradient}}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
@@ -32,14 +37,21 @@
 \newcommand{\Var}{\mathrm{Var}}
 
 \title{Should the AI Nudge More? Micro-Randomized Trials Identify\\the Total Rate Gradient, Not Just the Proximal Effect}
-\author{Anonymous Submission}
-\affiliations{}
+\author{
+Manav Punjabi\textsuperscript{\rm 1}\equalcontrib,
+Devanshi Gupta\textsuperscript{\rm 2}\equalcontrib
+}
+\affiliations{
+\textsuperscript{\rm 1}Department of Electronics and Communication Engineering, Indian Institute of Technology Roorkee, India\\
+\textsuperscript{\rm 2}Department of Chemical Engineering, Indian Institute of Technology Roorkee, India\\
+manav\_ap@ece.iitr.ac.in, devanshi@ch.iitr.ac.in
+}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-AI systems that prompt people repeatedly, from reminder apps to proactive agents, must decide how \emph{often} to intervene. Micro-randomized trials (MRTs) report proximal causal excursion effects, which say whether a prompt helps \emph{now}, not whether prompting \emph{more} helps. We show what an MRT says about the rate: by the policy-gradient identity, the derivative of the cumulative within-trial outcome in the sending probability is the availability-weighted sum of lagged excursion effects, even when opportunities depend on earlier outcomes. Its partial sums form a \emph{horizon curve} $\Gamma(m)$, whose first term, the proximal term, can have the opposite sign to the total. We derive the exact null variance of its estimator: with a baseline estimated from each person's past, a naive known-baseline approximation understates it by up to \EthreeBoneFullMax{}$\times$ at full horizon, and under i.i.d.\ noise a short unrandomized run-in removes most of the excess. In the Drink Less MRT ($n=349$; analysis plan committed before any outcome values were displayed or analysed), no 7-day carryover is detected ($\hat C_7=\DLCseven$, 95\% CI $[\DLCsevenLo,\DLCsevenHi]$), $\hat\Gamma(7)=\DLGseven$ $[\DLGsevenLo,\DLGsevenHi]$ excludes zero, and the proximal term agrees with the average slope between the MRT and a randomized no-notification arm. Calibrated simulation shows the pre-specified analysis had \ExpAPowBoneLo--\ExpAPowBoneHi\% power against full-horizon reversals, but every non-degenerate reversal the model produces implies 7-day carryover that the observed interval excludes.
+AI systems that prompt people repeatedly, from reminder apps to proactive agents, must decide how \emph{often} to intervene. Micro-randomized trials (MRTs) report proximal causal excursion effects, which say whether a prompt helps \emph{now}, not whether prompting \emph{more} helps. We show what an MRT says about the rate: by the policy-gradient identity, the derivative of the cumulative within-trial outcome in the sending probability is the availability-weighted sum of lagged excursion effects, even when opportunities depend on earlier outcomes. Its partial sums form a \emph{horizon curve} $\Gamma(m)$, whose first term, the proximal term, can have the opposite sign to the total. We derive the exact null variance of its estimator: with a baseline estimated from each person's past, a naive known-baseline approximation understates it by up to \EthreeBoneFullMax{}$\times$ at full horizon, and under i.i.d.\ noise a short unrandomized run-in removes most of the excess. In the Drink Less MRT ($n=349$; analysis plan committed before any outcome values were displayed or analysed), no 7-day carryover is detected ($\hat C_7=\DLCseven$, 95\% CI $[\DLCsevenLo,\DLCsevenHi]$), $\hat\Gamma(7)=\DLGseven$ $[\DLGsevenLo,\DLGsevenHi]$ excludes zero, and the proximal term agrees with the average slope between the MRT and a randomized no-notification arm. An exploratory simulation calibrated to Drink Less shows that the pre-specified analysis had only \ExpAPowBoneLo--\ExpAPowBoneHi\% power against full-horizon reversals: the observed 7-day interval rules out reversals that act mostly within a week, but not slower ones.
 \end{abstract}
 
 \section{Introduction}
@@ -225,37 +237,28 @@ Detecting $C_7=M/2$ with 80\% power would need about \DLnForHalfM{} users.
 
 \emph{Estimator comparison (exploratory, not in the plan).} Table~\ref{tab:expB} compares the score estimator with summed lagged WCLS, $\hat\Gamma_W(m)=\sum_{\Delta\le m}\bar N_\Delta\hat\beta_\Delta$, where $\hat\beta_\Delta$ is the coefficient on $A_t-p$ in a regression of $Y_{t+\Delta}$ with pre-specified $H_t$ controls (time, its square, running mean, last outcome, last action and sends in the past week) and the SE is a person bootstrap. For $\hat C_7$ and $\hat\Gamma(29)$, WCLS with controls has \ExpBRatioLo--\ExpBRatioHi{} times the SE of the most precise score baseline; our pre-set rule calls ratios between 0.8 and 1 comparable precision, so we keep the score estimator; both B2 and WCLS with controls are far more precise at full horizon than the pre-specified B1.
 
-\paragraph{HeartSteps V1 (exploratory).} HeartSteps V1 \citep{klasnja2019heartsteps} offered 37 users activity suggestions at five decision points a day. Users were available at \HSavailRate\% of points, and a suggestion was sent with probability 0.6 when available. We use decision points on study days $\le 42$, excluding travel, $Y_t=\log(\text{steps in 30 min}+0.5)$ with unrecorded counts set to zero (the convention of the trial's analyses), and baseline B1; three sends recorded while unavailable are treated as $A_t=0$. Then $\hat M=\HSM$ (SE $\HSMSE$; WCLS $\hat\beta=\HSwclsBeta$ per decision), $\hat\Gamma(25)=\HSGtf$ (SE $\HSGtfSE$) and the full horizon gives $\HSfull$ (SE $\HSfullSE$). The zero-imputed outcome is a recorded outcome, so Proposition~\ref{prop:id} applies to it, but it mixes activity with non-wear. We do not detect treatment-dependent recording: the step count was recorded after \ExpDObsSent\% of sends and \ExpDObsNot\% of non-sends (paired difference \ExpDDiff{} points, 95\% CI $[\ExpDDiffLo,\ExpDDiffHi]$), and the horizon curve of the recording indicator is null. The estimate obtained by dropping missing counts (appendix) is implausibly large and remains unexplained, so we do not interpret it. Steps 30--120 minutes after the decision show no detected displacement ($\hat\Gamma(25)=\HSdispGtf$, SE $\HSdispGtfSE$). As Proposition~\ref{prop:var} predicts, at $n=37$ effects beyond a few decisions are not estimable with useful precision from micro-randomization alone.
+\paragraph{HeartSteps V1 (exploratory).} HeartSteps V1 \citep{klasnja2019heartsteps} offered 37 users activity suggestions at five decision points a day. Users were available at \HSavailRate\% of points, and a suggestion was sent with probability 0.6 when available. We use decision points on study days $\le 42$, excluding travel, $Y_t=\log(\text{steps in 30 min}+0.5)$ with unrecorded counts set to zero (the convention of the trial's analyses), and baseline B1; three sends recorded while unavailable are treated as $A_t=0$. Then $\hat M=\HSM$ (SE $\HSMSE$; WCLS $\hat\beta=\HSwclsBeta$ per decision), $\hat\Gamma(25)=\HSGtf$ (SE $\HSGtfSE$) and the full horizon gives $\HSfull$ (SE $\HSfullSE$). The zero-imputed outcome is a recorded outcome, so Proposition~\ref{prop:id} applies to it, but it mixes activity with non-wear. We do not detect treatment-dependent recording: the step count was recorded after \ExpDObsSent\% of sends and \ExpDObsNot\% of non-sends (paired difference \ExpDDiff{} points, 95\% CI $[\ExpDDiffLo,\ExpDDiffHi]$), and the horizon curve of the recording indicator is null. Dropping missing counts instead (Appendix~A) gives a full-horizon CI that excludes zero. A randomization test (\CRDraws{} redraws of $A_t$ under the sharp null) finds the intervals calibrated (null coverage \CRHSCovLo--\CRHSCovHi\%; here $p=\CRHSNAp$), but \CRHSNAEarlyShare\% of the estimate comes from decisions on days 1--2, where B1 rests on fewer than ten past outcomes and its error, multiplied by the window length, dominates (Proposition~\ref{prop:var}). Treating days 1--2 as a run-in gives $\CRHSNARunin$ (SE \CRHSNARuninSE, $p=\CRHSNARuninP$; zero-imputed $\CRHSZIRunin$, SE \CRHSZIRuninSE), a smaller SE from fewer scored decisions, as the run-in law predicts; we do not read the drop-rule estimate as long-horizon harm. Steps 30--120 minutes after the decision show no detected displacement ($\hat\Gamma(25)=\HSdispGtf$, SE $\HSdispGtfSE$). As Proposition~\ref{prop:var} predicts, at $n=37$ effects beyond a few decisions are not estimable with useful precision from micro-randomization alone.
 
 \section{Limits}\label{sec:limits}
 \begin{itemize}
 \item \emph{Local, not global.} The gradient says which way to move from the trial policy, not where the optimum is. The Drink Less secant agrees with the proximal and 7-day estimates; that need not hold in general. The comparator is a change in the sending probability at existing decision points; changing their number or timing, or moving to deterministic sending, are different policies.
 \item \emph{Long memory is expensive.} Truncated curves should not be reported as ``the'' total effect; we show the whole curve with simultaneous bands. Data-driven choice of the truncation, as in \citet{johari2026tpg}, is an alternative we do not pursue.
-\item \emph{Whose outcome?} The sign of $V'$ answers ``nudge more?'' only for the chosen outcome. App opens and step counts are proxies: engagement may be instrumental to the user's goal or may displace other activity, and who chooses the outcome is a design decision (CALE-AI RQ3). The identity gives a gradient for any logged outcome, so a vector of gradients (engagement, disengagement, a burden proxy such as disabling notifications where logged) exposes trade-offs. Mechanism needs designs or mixed-methods data that the gradient does not supply.
+\item \emph{Whose outcome?} The sign of $V'$ answers ``nudge more?'' only for the chosen outcome. App opens and 30-minute step counts are proxies: engagement may be instrumental to the user's goal or may displace other activity, and who chooses the outcome is a design decision (CALE-AI RQ3). The released Drink Less data contain only app-use timestamps, with no drinks-diary entries or consumption, so no outcome closer to drinking less can be analysed. In HeartSteps, daily step count is closer to the user's goal; its distal gradient (Appendix~A) is $\ExpFDcee$ (SE \ExpFDceeSE), too imprecise at $n=\ExpFN$ to sign. The identity gives a gradient for any logged outcome, so a vector of gradients (goal outcome, engagement, a burden proxy such as disabling notifications) exposes trade-offs; MRTs that log a goal outcome at each decision would allow the same curve for it. Mechanism needs designs or mixed-methods data that the gradient does not supply.
 \item \emph{Mechanism-agnostic.} A negative carryover term could reflect burden, habituation or displacement in time; the estimand does not distinguish them.
 \item \emph{Adaptive logging.} For policies that pool learning across persons, the identity holds decision by decision, but person-level i.i.d.\ inference does not; adaptive-data inference is required \citep{zhang2021statistical}.
 \item \emph{Units.} Effects are per unit of $p$, a linear extrapolation of a local slope; we also state them per $+0.1$.
 \item \emph{Structural curves.} Recovery curves are not identified by the same logs when opportunities are outcome-gated; the gradient sidesteps that problem rather than solving it.
-\item \emph{Scope of the theory.} Proposition~\ref{prop:var} is a null-effect result, and the HeartSteps analysis is exploratory. The distal-effect cross-check reproduces \texttt{dcee} exactly as a special case of our estimator, but our B2 baseline sits consistently below it, beyond its bootstrap interval for some fold splits (Appendix~A).
+\item \emph{Scope of the theory.} Proposition~\ref{prop:var} is a null-effect result, and the HeartSteps analysis is exploratory. The distal-effect cross-check reproduces \texttt{dcee} exactly as a special case of our estimator; our B2 baseline sits below it, but averaged over fold splits the gap is within sampling error at $n=\ExpFN$ (Appendix~A).
 \end{itemize}
 
 \section{CALE-AI Reporting Items}
-\begin{itemize}
-\item \emph{Intervention:} daily 8\,pm notifications (Drink Less) and contextual walking suggestions (HeartSteps), both from non-learning randomized policies.
-\item \emph{Comparison policy:} the trial's own randomization at $p=0.6$, perturbed infinitesimally; for Drink Less, also the randomized no-notification arm.
-\item \emph{Population:} adult app users in the UK (Drink Less) and US adults (HeartSteps).
-\item \emph{Context:} availability-gated decisions.
-\item \emph{Outcome:} 8--9\,pm, 24-hour and same-day app opens; log step counts.
-\item \emph{Method:} score-function horizon curve with person-level inference.
-\item \emph{Assumptions:} sequential randomization, known probabilities, no interference between persons.
-\item \emph{Adaptation mechanism:} burden and availability feedback, not modelled.
-\item \emph{Horizon:} 30 days and 42 days, within the trial.
-\item \emph{Unintended effects:} a negative control, displacement outcomes and carryover terms.
-\end{itemize}
+\emph{Intervention:} daily 8\,pm notifications (Drink Less) and contextual walking suggestions (HeartSteps), both from non-learning randomized policies. \emph{Comparison policy:} the trial's own randomization at $p=0.6$, perturbed infinitesimally; for Drink Less, also the randomized no-notification arm. \emph{Population:} adult app users in the UK (Drink Less) and US adults (HeartSteps). \emph{Context:} availability-gated decisions. \emph{Outcome:} 8--9\,pm, 24-hour and same-day app opens; log step counts. \emph{Method:} score-function horizon curve with person-level inference. \emph{Assumptions:} sequential randomization, known probabilities, no interference between persons. \emph{Adaptation mechanism:} burden and availability feedback, not modelled. \emph{Horizon:} 30 days and 42 days, within the trial. \emph{Unintended effects:} a negative control, displacement outcomes and carryover terms.
 
 \paragraph{Takeaway.} A proximal effect asks whether a nudge helps now; the horizon curve asks whether to nudge more, and an MRT answers it locally for any horizon it can estimate precisely. Report $\Gamma(m)$, not only $\Gamma(0)$; state the horizon and the outcome; audit what the trial could have detected; and if long horizons matter, design for them with a run-in or a parallel rate arm.
 
-\paragraph{Reproducibility, data and disclosure.} All numbers are produced by code from stored result files; \ifarchive code, configurations, results and the analysis plan are in an anonymized archive (\ArchiveLink).\else code, configurations, results and the analysis plan (SHA-256 prefix \texttt{\PlanSHA}) will be released after review.\fi{} Both datasets are publicly posted by their trial teams (HeartSteps V1 under CC BY 4.0; Drink Less on OSF, with no licence stated). We use them for secondary analysis only, do not redistribute participant-level data, and collected no new data. AI coding and writing assistance was used in preparing this work; the authors checked all derivations and results.
+\paragraph{Reproducibility, data and disclosure.} All numbers are produced by code from stored result files; \ifarchive code, configurations, results and the analysis plan are public at \ArchiveLink.\else code, configurations, results and the analysis plan (SHA-256 prefix \texttt{\PlanSHA}) will be released after review.\fi{} Both datasets are publicly posted by their trial teams (HeartSteps V1 under CC BY 4.0; Drink Less on OSF, with no licence stated). We use them for secondary analysis only, do not redistribute participant-level data, and collected no new data. AI coding and writing assistance was used in preparing this work; the authors checked all derivations and results.
+
+\paragraph{Acknowledgements.} We thank Dr.\ Tharun Kumar Reddy Bollu (Department of Electronics and Communication Engineering, IIT Roorkee) for guidance, the Drink Less and HeartSteps V1 trial teams for making their data publicly available, and the CALE-AI reviewer for comments that improved the paper.
 
 \bibliography{refs}
 
@@ -265,9 +268,9 @@ The Drink Less analysis plan (\texttt{ANALYSIS\_PLAN.md}, commit \texttt{\PlanCo
 \begin{itemize}
 \item Early/late split (days 1--15 vs.\ 16--30; added after the plan, exploratory): myopic $\DLEarlyM$ and total $\DLEarlyV$ (SE $\DLEarlyVSE$) early; $\DLLateM$ and $\DLLateV$ (SE $\DLLateVSE$) late.
 \item Session logs (Dataset~C) were used for the external check, as planned; the timestamp file (Dataset~B) was not needed and not used.
-\item Distal-effect cross-check (specified before it was run but not in \texttt{ANALYSIS\_PLAN.md}; exploratory; HeartSteps V1). Distal outcome: mean log daily steps over days 36--42 ($n=\ExpFN$; users without steps in those days excluded); decisions on days 1--35. \texttt{MRTAnalysis::dcee} (v\ExpFRVersion, lm nuisance, marginal effect, scaled by decision rows per person) gives $\hat V'=\ExpFDcee$ (SE \ExpFDceeSE). With lm nuisance it equals our score estimator with baseline $(1-p)\hat\mu_1+p\hat\mu_0$, which reproduces it to four decimals ($\ExpFRepro$), so summed DCEEs and the distal $V'$ coincide as Corollary~\ref{cor:lags} states. Pre-set comparisons (paired person bootstrap): B0 gives $\ExpFScoreBzero$ (SE \ExpFScoreBzeroSE), too imprecise to test agreement; B2 gives $\ExpFScoreBtwo$ (SE \ExpFScoreBtwoSE; difference $\ExpFDiffBtwo$, CI $[\ExpFDiffBtwoLo,\ExpFDiffBtwoHi]$). B2 lies below \texttt{dcee} under all \FoldSplits{} fold splits we ran (difference $\FoldDiffMin$ to $\FoldDiffMax$), and the CI excludes 0 for \FoldExcl{} of them, including the first; under a re-randomized null the paired CI covers 0 in \NullCov\% of \NullDraws{} draws. We did not identify the source of this offset at $n=\ExpFN$.
+\item Distal-effect cross-check (specified before it was run but not in \texttt{ANALYSIS\_PLAN.md}; exploratory; HeartSteps V1). Distal outcome: mean log daily steps over days 36--42 ($n=\ExpFN$; users without steps in those days excluded); decisions on days 1--35. \texttt{MRTAnalysis::dcee} (v\ExpFRVersion, lm nuisance, marginal effect, scaled by decision rows per person) gives $\hat V'=\ExpFDcee$ (SE \ExpFDceeSE). With lm nuisance it equals our score estimator with baseline $(1-p)\hat\mu_1+p\hat\mu_0$, which reproduces it to four decimals ($\ExpFRepro$), so summed DCEEs and the distal $V'$ coincide as Corollary~\ref{cor:lags} states. Pre-set comparisons (paired person bootstrap): B0 gives $\ExpFScoreBzero$ (SE \ExpFScoreBzeroSE), too imprecise to test agreement; B2 gives $\ExpFScoreBtwo$ (SE \ExpFScoreBtwoSE; difference $\ExpFDiffBtwo$, CI $[\ExpFDiffBtwoLo,\ExpFDiffBtwoHi]$). B2 lies below \texttt{dcee} under all \FoldSplits{} fold splits we ran (difference $\FoldDiffMin$ to $\FoldDiffMax$; CI excluding 0 for \FoldExcl{}, including the first). Both baselines are valid for the same $V'$, so the difference has mean zero, and one split adds split noise. Averaging B2 over \CRBtwoSplits{} splits (repeated cross-fitting) gives $\CRBtwoAvg$ (SE \CRBtwoAvgSE) and a difference of $\CRBtwoDiff$, CI $[\CRBtwoDiffLo,\CRBtwoDiffHi]$; a difference this large occurs in \CRBtwoNullPct\% of \CRBtwoNullDraws{} re-randomized null draws. We read the offset as split and sampling noise, not a systematic gap.
 \item Added after the plan (exploratory): the estimator comparison (Table~\ref{tab:expB}); and moderation by baseline AUDIT score. Users at or above the median AUDIT score (\ExpEMedian; $n=\ExpENHigh$) have $\hat M=\ExpEHighM$ (SE $\ExpEHighMSE$) and $\hat\Gamma(7)=\ExpEHighGseven$ (SE $\ExpEHighGsevenSE$); users below it ($n=\ExpENLow$) have $\ExpELowM$ (SE $\ExpELowMSE$) and $\ExpELowGseven$ (SE $\ExpELowGsevenSE$); the differences are $\ExpEDiffM$ (SE $\ExpEDiffMSE$) and $\ExpEDiffGseven$ (SE $\ExpEDiffGsevenSE$).
-\item HeartSteps with missing counts dropped (our missing-data rule; \HSmissNA\% missing): $\hat\Gamma(25)=\HSGtfNA$ (SE $\HSGtfNASE$) and full horizon $\HSfullNA$ (SE $\HSfullNASE$), about $\HSfullNAperDecTenth$ log-steps per decision for $+0.1$ in $p$; no single person moves it by more than \HSJkShift\%; not interpreted (Section~\ref{sec:trials}).
+\item HeartSteps with missing counts dropped (our missing-data rule; \HSmissNA\% missing): $\hat\Gamma(25)=\HSGtfNA$ (SE $\HSGtfNASE$) and full horizon $\HSfullNA$ (SE $\HSfullNASE$), about $\HSfullNAperDecTenth$ log-steps per decision for $+0.1$ in $p$; no single person moves it by more than \HSJkShift\%. Days 1--2 carry \CRHSNAEarlyShare\% of it (zero-imputed: \CRHSZIEarlyShare\%); see Section~\ref{sec:trials}.
 \end{itemize}
 
 \begin{table}[t]

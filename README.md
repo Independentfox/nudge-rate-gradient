@@ -1,5 +1,19 @@
 # Code and evidence for "Should the AI Nudge More? Micro-Randomized Trials Identify the Total Rate Gradient, Not Just the Proximal Effect"
 
+Manav Punjabi and Devanshi Gupta (equal contribution), Indian Institute of Technology Roorkee.
+CALE-AI 2027 workshop (Evaluating AI Interventions: Causal and Longitudinal Human Effects), AAAI-27, Montréal.
+The camera-ready paper is `paper/paper.pdf`.
+
+```bibtex
+@inproceedings{punjabi2027nudge,
+  title     = {Should the {AI} Nudge More? Micro-Randomized Trials Identify the Total Rate Gradient, Not Just the Proximal Effect},
+  author    = {Punjabi, Manav and Gupta, Devanshi},
+  booktitle = {CALE-AI 2027: Evaluating AI Interventions: Causal and Longitudinal Human Effects (AAAI-27 Workshop)},
+  year      = {2027},
+  note      = {Non-archival}
+}
+```
+
 Every number, table and figure in the paper is produced by the code here from the stored results in `results/`.
 
 ## Setup
@@ -20,6 +34,7 @@ The distal-effect cross-check also needs R ≥ 4.2 with `MRTAnalysis` (0.4.1 use
 ```
 .venv/bin/python scripts/make_tables.py        # paper/numbers.tex, paper/table2.tex
 .venv/bin/python scripts/rev/make_macros.py    # paper/numbers_rev.tex, paper/tables/rev/*.tex
+.venv/bin/python scripts/cr/make_macros_cr.py  # paper/numbers_cr.tex (camera-ready checks)
 .venv/bin/python scripts/make_figures.py       # figures/rev/fig1-fig4
 sh scripts/build_paper.sh                      # paper/paper.pdf (needs pdflatex, bibtex)
 .venv/bin/python scripts/rev/trace_revised.py  # checks every number in the PDF against the generated files
@@ -42,10 +57,12 @@ sh scripts/build_paper.sh                      # paper/paper.pdf (needs pdflatex
 | One fixed-fold B2 for every printed B2 number; fold sensitivity (Section 6, Table 3, App. A) | `cd experiments/rev2 && ../../.venv/bin/python b2_fixed.py` | `results/rev2/b2_fixed.json`, `b2_fold_sensitivity.json` |
 | B2 vs `dcee` under a re-randomized null (App. A) | `cd experiments/rev2 && ../../.venv/bin/python b2_dcee_coverage.py` | `results/rev2/b2_dcee_coverage.json`; audit `results/rev2/b2_distal_audit.md` |
 | HeartSteps leave-one-person-out influence (App. A) | `cd experiments/rev2 && ../../.venv/bin/python hs_jackknife.py` | `results/rev2/hs_jackknife.json` |
+| HeartSteps randomization test and days 1-2 run-in sensitivity (Section 6, App. A) | `cd experiments/cr && ../../.venv/bin/python hs_randomization.py` | `results/cr/hs_randomization.json` |
+| B2 vs `dcee` with B2 averaged over 21 fold splits (App. A) | `cd experiments/cr && ../../.venv/bin/python b2_dcee_avg.py` (after `expF_score.py prepare`) | `results/cr/b2_dcee_avg.json` |
 
 The paper's labels E4, E5 and E6 correspond to the code names expA, expB and expC. The scripts `e4_drinkless.py` and `e5_heartsteps.py` are the two trial analyses (Section 6), not E4/E5. The person-level inputs of the distal cross-check (`results/rev/expF_data/`) are built from the HeartSteps files by `expF_score.py prepare` and are not shipped.
 
-Configs (seeds, grids, sizes) are in `configs/`, `configs/rev/` and `configs/rev2/`. Each result JSON holds its config, git commit, library versions and, for later runs, SHA-256 fingerprints of the code that produced it (`code_sha256`); timestamps are in the `.provenance.json` sidecars. `SUPPLEMENT.md` holds the full E4 and E6 tables, the E5 simulation by world and the distal cross-check details. `results/rev2/data_terms.md` records the data licences as stated at source. Analyses that failed or were uninformative are listed in `FAILED.md`.
+Configs (seeds, grids, sizes) are in `configs/`, `configs/rev/`, `configs/rev2/` and `configs/cr/`. Each result JSON holds its config, git commit, library versions and, for later runs, SHA-256 fingerprints of the code that produced it (`code_sha256`); timestamps are in the `.provenance.json` sidecars. `SUPPLEMENT.md` holds the full E4 and E6 tables, the E5 simulation by world and the distal cross-check details. `results/rev2/data_terms.md` records the data licences as stated at source. Analyses that failed or were uninformative are listed in `FAILED.md`.
 
 ## Layout
-`pgrad/` estimators, scores, baselines, simulators (`sim.py`, `sim_binary.py`), variance law (`design.py`), WCLS (`wcls.py`), loaders; `experiments/` and `experiments/rev/`; `configs/`; `scripts/` (tables, macros, figures, traces); `tests/`; `results/`; `figures/rev/`; `paper/`.
+`pgrad/` estimators, scores, baselines, simulators (`sim.py`, `sim_binary.py`), variance law (`design.py`), WCLS (`wcls.py`), loaders; `experiments/`, `experiments/rev/`, `experiments/rev2/` and `experiments/cr/`; `configs/`; `scripts/` (tables, macros, figures, traces); `tests/`; `results/`; `figures/rev/`; `paper/`.

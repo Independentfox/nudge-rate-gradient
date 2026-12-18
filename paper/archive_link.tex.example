@@ -1,4 +1,0 @@
-% To cite the anonymized archive: copy this file to archive_link.tex, put the anonymous URL below,
-% then run scripts/build_paper.sh. Without archive_link.tex the paper says the code will be released after review.
-\archivetrue
-\newcommand{\ArchiveLink}{\url{https://anonymous.4open.science/r/REPLACE-ME}}
